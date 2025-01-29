@@ -86,3 +86,10 @@ h1:focus {
         padding-left: env(safe-area-inset-left);
     }
 }
+@media (max-width: 768px)
+{
+    html, body {
+        background: -webkit-linear-gradient(90deg, #b09d8a,#b7a897,#917c68);
+        background: linear-gradient(90deg, #b09d8a,#b7a897,#917c68);
+    }
+}

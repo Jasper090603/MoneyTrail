@@ -1,0 +1,55 @@
+﻿@page "/spendings"
+
+<h3>Add transaction</h3>
+
+<div class="text_input">
+	<form @onsubmit="AddTransaction">
+		<!-- Amount Input -->
+	<label>Amount:</label>
+	<input type="number" @bind="Amount" required />
+
+	<br /><br />
+
+	<button>
+		Credited
+	</button>
+
+	<button>
+		Debited
+	</button>
+
+	<br /><br />
+
+	@if (TransactionType == "Spent")
+	{
+		<label>Category:</label>
+		<select @bind="SelectedCategory">
+			@foreach (var category in Categories)
+			{
+					<option value="@category">@category</option>
+			}
+		</select>
+	}
+
+	<br /><br />
+
+	<!-- Add Transaction Button -->
+	<button type="submit">Add</button>
+	</form>
+</div>
+
+@code {
+	private decimal Amount { get; set; }
+	private string TransactionType { get; set; } = "Gained";  // Default Selection
+	private string SelectedCategory { get; set; } = "Groceries";
+	private List<string> Categories = new() { "Groceries", "Bills", "Entertainment", "Transport" };
+
+	private void AddTransaction()
+	{
+		string transactionRecord = TransactionType == "Spent"
+			? $"{Amount} spent on {SelectedCategory}"
+			: $"{Amount} gained";
+
+		// TODO: Handle transaction storage logic (save to JSON file)
+	}
+}
