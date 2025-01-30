@@ -1,0 +1,42 @@
+﻿@page "/Spendings"
+
+<h3>Add transaction</h3>
+
+	<form class="text_input">
+		<div class="text_upper">
+				<!-- Amount Input -->
+			<label>Amount:</label>
+			<input type="number" class="input" />
+
+			<label>Date:</label>
+			<input type="date" class="input" />
+				
+		</div>
+		
+		<div class="text_middle">
+			<button class="gainLossBtn">
+				Credited
+			</button>
+
+			<button class="gainLossBtn">
+				Debited
+			</button>
+		</div>
+
+		<div class="text_bottom">
+			<label>Choose Category
+			<select id="fruits" name="fruits">
+				<option value="apple">Apple</option>
+				<option value="banana">Banana</option>
+				<option value="cherry">Cherry</option>
+				<option value="date">Date</option>
+			</select>
+			</label>
+			<!-- Add Transaction Button -->
+			<button type="submit" class="addTransaction">Add</button>
+		</div>
+	</form>
+
+@code {
+	
+}
