@@ -89,7 +89,44 @@ h1:focus {
 @media (max-width: 768px)
 {
     html, body {
-        background: -webkit-linear-gradient(90deg, #b09d8a,#b7a897,#917c68);
-        background: linear-gradient(90deg, #b09d8a,#b7a897,#917c68);
+        height: 100%;
+        background-color:#0b0c0b;
+    }
+    .text_input {
+        height: 300px;
+        background-color: #1a1a1a;
+        border-radius: 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        color: #c5c6ca;
+        justify-content: space-evenly;
+    }
+    .text_middle .gainLossBtn {
+        border-color: none;
+        background-color: #efe9e9;
+        border-radius: 5px;
+        font-size: 16px;
+        padding: 3px 20px;
+        color: rgb(0, 0, 0);
+        margin: 0 20px;
+    }
+    
+    .text_upper .input {
+        background-color: #efe9e9;
+        width: 80px;
+        height: 24px;
+
+    }
+    .text_bottom .addTransaction {
+        border-radius: 5px;
+        border-color: none;
+        padding: 3px 30px;
+        background: -webkit-linear-gradient(90deg,#77b1ca,#41a7d2,#0096d6); /* Chrome 10-25, Safari 5.1-6 */
+        background: linear-gradient(90deg,#77b1ca,#41a7d2,#0096d6); /* W3C, IE 10+/ Edge, Firefox 16+, Chrome 26+, Opera 12+, Safari 7+ */
+        margin-left:18px;
+    }
+    .text_bottom label{
+        font-size:16px;
     }
 }
