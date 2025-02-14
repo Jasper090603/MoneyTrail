@@ -1,5 +1,55 @@
 ﻿@page "/"
 
-<h1>Hello, world!</h1>
+<link href="Home.razor.css" rel="stylesheet" />
 
-Welcome to your new app.
+<br />
+<br />
+<div>@errorText</div>
+<button @onclick="CreateExpense">Create</button>
+
+<button @onclick="UpdateExpense">Update</button>
+
+<button @onclick="FilterExpenses">Filter</button>
+<button @onclick="RemoveFilter">Remove Filter</button>
+
+
+<table style="width: 100%;">
+    <thead>
+        <tr>
+            <th>Date</th>
+            <th>Desription</th>
+            <th style="text-align: right">Amount</th>
+            <th>Category</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var expense in filteredExpenses)
+        {
+            <tr>
+                <td>@expense.Date.ToShortDateString()</td>
+                <td>@expense.Description</td>
+                <td>@expense.Amount.ToString("#,##0.00")</td>
+                <td>@expense.Category.Name</td>
+                <td>
+                    <button @onclick="() => DeleteExpense(expense)">Delete</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<div class="expenses-container">
+    <h1>Expenses</h1>
+
+    @foreach (var expense in filteredExpenses)
+    {
+        <div class="expense-category">
+            <div class="expense-item">
+                    <h2>@expense.Category.Name</h2>
+                    <span class="amount">@expense.Amount.ToString("#,##0.00")</span>
+                    <span class="date">@expense.Date.ToShortDateString()</span>
+                    <p class="description">@expense.Description</p>
+            </div>
+        </div> 
+    }
+</div>

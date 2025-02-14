@@ -1,0 +1,183 @@
+﻿
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using System.Text.Json;
+using MoneyTrail.Models;
+
+namespace MoneyTrail.Services
+{
+    public class ExpenseService
+    {
+        string FilePath = @"C:\Users\jaska\\source\repos\MoneyTrail\MoneyTrail\Data\Expense.json";
+
+
+        /// <summary>
+        /// Creating and Saving the expense object if the Validation string is empty else displaying the string ValidationResult
+        /// </summary>
+        /// <param name="expense"></param>
+        /// <returns></returns>
+        public string Create(Expense expense)
+        {
+            // Validate expense
+            var ValidationResult = Validate(expense);
+
+            if (!String.IsNullOrEmpty(ValidationResult))
+                return ValidationResult;
+
+            try
+            {
+                // Read data
+                var data = ReadData();
+
+                // Add expense
+                data.Add(expense);
+
+                // Write data
+                var result = WriteData(data);
+
+                // Return
+                return "";
+            }
+            catch (Exception ex)
+            {
+                return ex.Message;
+            }
+        }
+
+
+        //public string Delete(Expense expense)
+        //{
+        //    var data = ReadData();
+
+        //    data.Remove(expense);
+
+        //    var result = WriteData(data);
+
+        //    return "";
+        //}
+
+
+        public string Update(Expense expense)
+        {
+            // Validate expense
+            var ValidationResult = Validate(expense);
+
+            if (!String.IsNullOrEmpty(ValidationResult))
+                return ValidationResult;
+
+            try
+            {
+                // Read data
+                var data = ReadData();
+
+                // Read expense
+                var change = data.FirstOrDefault(x => x.Id == expense.Id);
+
+                change.Date = expense.Date;
+                change.Amount = expense.Amount;
+                change.Description = expense.Description;
+                change.PaymentMethod = expense.PaymentMethod;
+                change.Category = expense.Category;
+
+                // Write data
+                var result = WriteData(data);
+
+                // Return
+                return "";
+            }
+            catch (Exception ex)
+            {
+                return ex.Message;
+            }
+        }
+
+
+        public string Delete(Expense expense)
+        {
+            try
+            {
+                // Read data
+                var data = ReadData();
+
+                // Read expense
+                var del = data.FirstOrDefault(x => x.Id == expense.Id);
+
+                // Remove
+                if (del is not null)
+                    data.Remove(del);
+
+                // Write data
+                var result = WriteData(data);
+
+                // Return
+                return "";
+            }
+            catch (Exception ex)
+            {
+                return ex.Message;
+            }
+        }
+
+
+        /// <summary>
+        /// Validating the Expense Object for DateTime, Amount and Description
+        /// </summary>
+        /// <param name="expense"></param>
+        /// <returns></returns>
+        public string Validate(Expense expense)
+        {
+            //Validate
+            if (expense.Date > DateTime.Now)
+            {
+                return "Entered Date is not Valid";
+            }
+            else if (expense.Amount == 0)
+            {
+                return "Amount Cannot be zero";
+            }
+            else if (string.IsNullOrWhiteSpace(expense.Description))
+            {
+                return "Description cannot be null";
+            }
+            else
+            {
+                return String.Empty;
+            }
+        }
+
+
+        /// <summary>
+        /// Read data from file
+        /// </summary>
+        /// <returns></returns>
+        public List<Expense> ReadData()
+        {
+            // Read json file
+            string jsonExpenses = File.ReadAllText(FilePath);
+
+            List<Expense> expenseList;
+
+            if (String.IsNullOrEmpty(jsonExpenses))
+                expenseList = new();
+            else
+                expenseList = JsonSerializer.Deserialize<List<Expense>>(jsonExpenses);
+
+            // Add expense
+            return expenseList;
+        }
+
+
+        /// <summary>
+        /// Write data to file
+        /// </summary>
+        /// <param name="expenseList"></param>
+        /// <returns></returns>
+        private bool WriteData(List<Expense> expenseList)
+        {
+            var jsonExpenses = JsonSerializer.Serialize(expenseList);
+            File.WriteAllText(FilePath, jsonExpenses);
+
+            return true;
+        }
+    }
+}

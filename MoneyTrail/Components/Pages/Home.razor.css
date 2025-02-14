@@ -1,0 +1,51 @@
+.expenses-container {
+    font-family: Arial, sans-serif;
+    padding: 20px;
+    background-color: #f9f9f9;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+h1 {
+    color: #333;
+    font-size: 24px;
+    margin-bottom: 20px;
+    margin-left: 10px;
+}
+
+.expense-category {
+    margin-bottom: 20px;
+}
+
+    .expense-category h2 {
+        color: #ffffff;
+        font-size: 25px;
+        margin-bottom: 10px;
+    }
+
+.expense-item {
+    background-color: #8DBFD1;
+    padding: 15px;
+    border-radius: 20px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    margin-bottom: 10px;
+}
+
+.amount {
+    font-size: 25px;
+    font-weight: bold;
+    color: #ffffff;
+}
+
+.date {
+    font-size: 14px;
+    color: #ffffff;
+    margin-left: 10rem;
+}
+
+.description {
+    font-style:italic;
+    font-size: 14px;
+    color: #ffffff;
+    margin-top: 5px;
+}
