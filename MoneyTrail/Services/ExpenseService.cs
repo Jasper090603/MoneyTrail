@@ -8,7 +8,7 @@ namespace MoneyTrail.Services
 {
     public class ExpenseService
     {
-        string FilePath = @"C:\Users\jaska\\source\repos\MoneyTrail\MoneyTrail\Data\Expense.json";
+        string FilePath = @"C:\Users\hiren\source\repos\MoneyTrail\MoneyTrail\Data\Expense.json";
 
 
         /// <summary>
