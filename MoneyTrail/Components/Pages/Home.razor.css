@@ -78,4 +78,17 @@
          margin-top:4px;
         text-align: center;
     }
+
+    /*To prevent overflowing of text*/
+    .ex-desc{
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+
+    /*icon tag on hover will show a hand cursor*/
+    i{
+        cursor: pointer
+    }
 }

@@ -11,25 +11,29 @@
 	<div class="ex-filter">
 		@* to be added later not required rn *@
 	</div>
-	@* for loop start *@
-	<div class="expense-middle">
-		<div class="expense-middle-left">
-			<p class="ex-category">Education</p>
-			<p class="ex-date">32 Feburary</p>
-			<p class="ex-desc">lorem shorem</p>
-		</div>
-		<div class="expense-middle-right">
-			<p class="ex-amount">$366.12</p>
-			<p class="ex-status-paid">Paid</p>
-			<div class="ex-tools">
-				<i class="bi bi-file-text"></i>
-				<i class="bi bi-trash3"></i>
+	@foreach(var expense in expenses){
+		<hr class="sepration-line" width="100%" size="2">
+		<div class="expense-middle">
+			<div class="expense-middle-left">
+				<p class="ex-category">@expense.Category.Name</p>
+				<p class="ex-date">@expense.Date.ToString("M")</p>
+				<p class="ex-desc">@expense.Description</p>
+			</div>
+			<div class="expense-middle-right">
+				<p class="ex-amount">₹@expense.Amount.ToString("#,##0.00")</p>
+				<p class="ex-status-paid">@ExpensePaid(expense)</p>
+				<div class="ex-tools">
+					<i class="bi bi-file-text"></i>
+					<i class="bi bi-trash3" @onclick="() => DeleteExpense(expense)"></i>
+				</div>
 			</div>
 		</div>
-	</div>
-	<hr class="sepration-line" width="100%" size="2">
-	@* for loop end *@
+		@* for loop end *@
+	}
+	
 	<div class="expense-footer">
-		<p>Total:1098.36</p>
+		<p>Total: @TotalAmount()</p>
+		@*Cannot see the button if it is below the paragraph tag, and if we keep it above the p tag then we can't see the total amount*@
+		<button @onclick="CreateExpense">Create</button>
 	</div>
 </div>

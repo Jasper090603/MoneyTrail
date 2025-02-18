@@ -8,7 +8,10 @@ namespace MoneyTrail.Services
 {
     public class ExpenseService
     {
-        string FilePath = @"C:\Users\hiren\source\repos\MoneyTrail\MoneyTrail\Data\Expense.json";
+        /// <summary>
+        /// This provides a platform-specific path to the app's data directory.
+        /// </summary>
+        string FilePath = Path.Combine(FileSystem.AppDataDirectory, "Expense.json");
 
 
         /// <summary>
@@ -148,10 +151,15 @@ namespace MoneyTrail.Services
 
         /// <summary>
         /// Read data from file
+        /// Added a check if the File exists or not, if not then creates the File
         /// </summary>
         /// <returns></returns>
         public List<Expense> ReadData()
         {
+            if (!File.Exists(FilePath))
+            {
+                using (FileStream fs = File.Create(FilePath));
+            }
             // Read json file
             string jsonExpenses = File.ReadAllText(FilePath);
 

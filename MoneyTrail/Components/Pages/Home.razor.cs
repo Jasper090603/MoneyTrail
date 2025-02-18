@@ -7,6 +7,7 @@ namespace MoneyTrail.Components.Pages
     public partial class Home
     {
         private string errorText;
+
         private List<Expense> expenses = new();
 
         private List<Expense> filteredExpenses = new();
@@ -36,7 +37,7 @@ namespace MoneyTrail.Components.Pages
                 Id = Guid.NewGuid(),
                 Date = DateTime.Now,
                 Amount = 200,
-                Description = "This is another expense",
+                Description = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer dictum libero vel cursus ultrices. Sed eget felis nibh. Cras nec egestas lorem. Nullam mi velit, auctor consequat risus sed, ornare fringilla metus. Nunc nec odio et eros mattis posuere id vel orci. Integer nisi quam, commodo eu lectus non, ullamcorper.",
                 PaymentMethod = new PaymentMethod
                 {
                     Id = 1,
@@ -46,7 +47,8 @@ namespace MoneyTrail.Components.Pages
                 {
                     Id = 1,
                     Name = "Food"
-                }
+                },
+                Paid = true
             };
 
             errorText = ExpenseService.Create(expense);
@@ -71,7 +73,8 @@ namespace MoneyTrail.Components.Pages
                 {
                     Id = 1,
                     Name = "Education"
-                }
+                },
+                Paid = true
             };
 
             errorText = ExpenseService.Update(expense);
@@ -92,5 +95,35 @@ namespace MoneyTrail.Components.Pages
 
 
         private void RemoveFilter() => filteredExpenses = expenses;
+
+
+        /// <summary>
+        /// Returns the total amount of all the expenses objects
+        /// </summary>
+        /// <returns></returns>
+        private decimal TotalAmount()
+        {
+            decimal total=0;
+            expenses = ExpenseService.ReadData();
+            foreach(var expense in expenses)
+            {
+                total += expense.Amount;
+            }
+            return total;
+        }
+
+        /// <summary>
+        /// Returns the string Paid or Unpaid based on if the expense's Paid variable is True or False
+        /// </summary>
+        /// <param name="expense"></param>
+        /// <returns></returns>
+        private string ExpensePaid(Expense expense)
+        {
+            if (expense.Paid)
+            {
+                return "Paid";
+            }
+            else return "Unpaid";
+        }
     }
 }
