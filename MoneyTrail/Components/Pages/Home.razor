@@ -23,17 +23,19 @@
 				<p class="ex-amount">₹@expense.Amount.ToString("#,##0.00")</p>
 				<p class="ex-status-paid">@ExpensePaid(expense)</p>
 				<div class="ex-tools">
-					<i class="bi bi-file-text"></i>
+					<a href="/Desc.razor">
+						<i class="bi bi-file-text"></i>
+					</a>
 					<i class="bi bi-trash3" @onclick="() => DeleteExpense(expense)"></i>
 				</div>
 			</div>
 		</div>
 		@* for loop end *@
 	}
-	
+	<i class="bi bi-plus-circle ex-create" @onclick="CreateExpense"></i>
 	<div class="expense-footer">
 		<p>Total: @TotalAmount()</p>
 		@*Cannot see the button if it is below the paragraph tag, and if we keep it above the p tag then we can't see the total amount*@
-		<button @onclick="CreateExpense">Create</button>
+		@* <button @onclick="CreateExpense">Create</button> *@
 	</div>
 </div>
