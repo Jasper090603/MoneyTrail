@@ -1,0 +1,44 @@
+﻿@page "/Edit"
+
+<link href="Create.razor.css" rel="stylesheet" />
+
+<div class="body">
+	<div class="header">
+		<a href="/"><i class="bi bi-chevron-left"></i></a>
+		<h1>Edit</h1>
+	</div>
+	<div class="main">
+		<div class="amount">
+			<span>Amount</span>
+			<input type="number" class="expense-input" placeholder="Enter amount" />
+		</div>
+		<div class=category>
+			<span>Select Category</span>
+			<select class="expense-select">
+				<option value="food">Food</option>
+				<option value="education">Education</option>
+				<option value="transport">Transport</option>
+			</select>
+		</div>
+		<div class="date-and-status">
+			<div class="status">
+				<span>Status</span>
+				<select class="expense-status">
+					<option value="Paid">Food</option>
+					<option value="Pending">Education</option>
+				</select>
+			</div>
+			<div class="date">
+				<span>Date</span>
+				<input type="date" class="expense-date" />
+			</div>
+		</div>
+		<div class="description">
+			<span>Description</span>
+			<textarea class="expense-textarea" placeholder="Enter description"></textarea>
+		</div>
+	</div>
+	<div class="footer">
+		<span>Close</span>
+	</div>
+</div>
