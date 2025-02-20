@@ -66,6 +66,13 @@
         color: #2DAD3A;
         margin-bottom:12px;
     }
+
+    .expense-middle .expense-middle-right .ex-status-pending {
+        font-size: 16px;
+        color: #FF0000;
+        margin-bottom: 12px;
+    }
+
     .expense-body .expense-footer {
         position: fixed;
         bottom: 0;

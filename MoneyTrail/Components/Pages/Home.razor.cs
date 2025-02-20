@@ -15,6 +15,9 @@ namespace MoneyTrail.Components.Pages
         [Inject]
         private ExpenseService ExpenseService { get; set; } = default!;
 
+        [Inject]
+        private NavigationManager NavigationManager { get; set; }
+
 
         protected override void OnInitialized()
         {
@@ -48,7 +51,7 @@ namespace MoneyTrail.Components.Pages
                     Id = 1,
                     Name = "Food"
                 },
-                Paid = true
+                Paid = false
             };
 
             errorText = ExpenseService.Create(expense);
@@ -117,13 +120,11 @@ namespace MoneyTrail.Components.Pages
         /// </summary>
         /// <param name="expense"></param>
         /// <returns></returns>
-        private string ExpensePaid(Expense expense)
+        
+
+        private void ViewExpense(Expense expense)
         {
-            if (expense.Paid)
-            {
-                return "Paid";
-            }
-            else return "Unpaid";
+            NavigationManager.NavigateTo($"Description/{expense.Id}");
         }
     }
 }

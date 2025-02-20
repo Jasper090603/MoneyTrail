@@ -15,17 +15,25 @@
 		<hr class="sepration-line" width="100%" size="2">
 		<div class="expense-middle">
 			<div class="expense-middle-left">
-				<p class="ex-category">@expense.Category.Name</p>
-				<p class="ex-date">@expense.Date.ToString("M")</p>
-				<p class="ex-desc">@expense.Description</p>
+				<div class="ex-category">@expense.Category.Name</div>
+				<div class="ex-desc">@expense.Description</div>
+				<div class="ex-date">@expense.Date.ToString("dd MMMM yyyy")</div>
 			</div>
 			<div class="expense-middle-right">
-				<p class="ex-amount">₹@expense.Amount.ToString("#,##0.00")</p>
-				<p class="ex-status-paid">@ExpensePaid(expense)</p>
+				<div class="ex-amount">₹@expense.Amount.ToString("#,##0.00")</div>
+				@if(ExpenseService.ExpensePaid(expense) == "Paid")
+				{
+					<div class="ex-status-paid">@ExpenseService.ExpensePaid(expense)</div>
+				}
+				else
+				{
+					<div class="ex-status-pending">@ExpenseService.ExpensePaid(expense)</div>
+				}
+				
 				<div class="ex-tools">
-					<a href="/Desc.razor">
+					<button @onclick="() => ViewExpense(expense)">
 						<i class="bi bi-file-text"></i>
-					</a>
+					</button>
 					<i class="bi bi-trash3" @onclick="() => DeleteExpense(expense)"></i>
 				</div>
 			</div>

@@ -1,4 +1,4 @@
-﻿@page "/Desc.razor"
+﻿@page "/Description/{Id}"
 
 <link href="Desc.razor.css" rel="stylesheet" />
 
@@ -9,16 +9,23 @@
         <h1>Expenses Details</h1>
     </div>
     <div class="desc-content">
-        <h1>Education</h1>
+        <h1>@expense.Category.Name</h1>
         <hr class="divider" width="62%" size="2">
-        <p class="desc-amount">$ 366.12</p>
+        <p class="desc-amount">₹@expense.Amount.ToString("#,##0.00")</p>
         <hr class="divider" width="34%" size="2">
-        <p class="desc-date">32 Feb 2025</p>
+        <p class="desc-date">@expense.Date.ToString("dd MMMM yyyy, h:mm tt") </p>
         <hr class="divider" width="24%" size="2">
-        <p class="desc-status">Paid</p>
+        @if (ExpenseService.ExpensePaid(expense) == "Paid")
+        {
+            <p class="desc-status-paid">@ExpenseService.ExpensePaid(expense)</p>
+        }
+        else
+        {
+            <p class="desc-status-pending">@ExpenseService.ExpensePaid(expense)</p>
+        }
         <p class="desc-title">Description</p>
         <div class="desc-box">
-            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+            <p>@expense.Description</p>
         </div>
     </div>
     <div class="desc-footer">

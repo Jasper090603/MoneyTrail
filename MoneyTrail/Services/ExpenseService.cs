@@ -187,5 +187,28 @@ namespace MoneyTrail.Services
 
             return true;
         }
+
+        public Expense GetExpensebyId(string Id)
+        {
+            var data = ReadData();
+            Expense expense = new Expense();
+
+            if (Guid.TryParse(Id, out Guid expenseId))
+            {
+                expense = data.Find(x => x.Id == expenseId);
+            }
+
+            return expense;
+        }
+
+        public string ExpensePaid(Expense expense)
+        {
+            if (expense.Paid)
+            {
+                return "Paid";
+            }
+            else return "Pending";
+        }
+
     }
 }

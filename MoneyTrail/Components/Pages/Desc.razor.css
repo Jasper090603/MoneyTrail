@@ -56,9 +56,17 @@
         margin-bottom: 0px;
     }
 
-    .desc-body .desc-content .desc-status {
+
+    /*Singh aa css mein naam change karta to paid and pending te vekhli 
+        jee nomenclature theek aa nhi apne hisab nall kardi change hehe*/
+    .desc-body .desc-content .desc-status-paid {
         font-size: 20px;
         color:#2DAD3A;
+    }
+
+.desc-body .desc-content .desc-status-pending {
+        font-size: 20px;
+        color: red;
     }
 
     .desc-body .desc-content .desc-title {
