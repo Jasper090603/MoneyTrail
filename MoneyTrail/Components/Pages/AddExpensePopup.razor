@@ -1,0 +1,45 @@
+﻿<div class="popup-overlay @(IsPopupVisible ? "show" : "hidden")">
+    <div class="popup-container">
+        <div class="popup">
+            <button class="close-btn" @onclick="ClosePopup">✖</button>
+
+            <h2>Add Expense</h2>
+
+            <div class="buttons">
+                <button class="cash">💰 Cash</button>
+                <button class="category">📂 Category ⌄</button>
+                <button class="paid">✔ Paid ⌄</button>
+            </div>
+
+            <h1 class="amount">₹ 25,000.00</h1>
+            <p>Add comment...</p>
+
+            <div class="keypad">
+                <button>1</button> <button>2</button> <button>3</button>
+                <button>4</button> <button>5</button> <button>6</button>
+                <button>7</button> <button>8</button> <button>9</button>
+                <button class="rupee">₹</button> <button>0</button> <button>.</button>
+                <button class="delete">⌫</button> <button class="calendar">📅</button>
+                <button class="submit">✔</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private bool IsPopupVisible { get; set; } = false;
+
+    public void ShowPopup()
+    {
+        IsPopupVisible = true;
+    }
+
+    private void ClosePopup()
+    {
+        IsPopupVisible = false;
+        OnClose.InvokeAsync();
+    }
+
+    [Parameter] public EventCallback OnClose { get; set; }
+}
+

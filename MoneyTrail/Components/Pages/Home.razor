@@ -1,49 +1,80 @@
-﻿@page "/"
+﻿@page "/uiiy"
 
 <link href="Home.razor.css" rel="stylesheet" />
 
 <div>@errorText</div>
-<div class="expense-body">
-	<div class="expense-header">
-		<i class="bi bi-chevron-left"></i>
-		<h1>Expenses</h1>
-	</div>
-	<div class="ex-filter">
-		@* to be added later not required rn *@
-	</div>
-	@foreach(var expense in expenses){
-		<hr class="sepration-line" width="100%" size="2">
-		<div class="expense-middle">
-			<div class="expense-middle-left">
-				<div class="ex-category">@expense.Category.Name</div>
-				<div class="ex-desc">@expense.Description</div>
-				<div class="ex-date">@expense.Date.ToString("dd MMMM yyyy")</div>
-			</div>
-			<div class="expense-middle-right">
-				<div class="ex-amount">₹@expense.Amount.ToString("#,##0.00")</div>
-				@if(ExpenseService.ExpensePaid(expense) == "Paid")
-				{
-					<div class="ex-status-paid">@ExpenseService.ExpensePaid(expense)</div>
-				}
-				else
-				{
-					<div class="ex-status-pending">@ExpenseService.ExpensePaid(expense)</div>
-				}
-				
-				<div class="ex-tools">
-					<button @onclick="() => ViewExpense(expense)">
-						<i class="bi bi-file-text"></i>
-					</button>
-					<i class="bi bi-trash3" @onclick="() => DeleteExpense(expense)"></i>
-				</div>
-			</div>
-		</div>
-		@* for loop end *@
-	}
-	<i class="bi bi-plus-circle ex-create" @onclick="CreateExpense"></i>
-	<div class="expense-footer">
-		<p>Total: @TotalAmount()</p>
-		@*Cannot see the button if it is below the paragraph tag, and if we keep it above the p tag then we can't see the total amount*@
-		@* <button @onclick="CreateExpense">Create</button> *@
-	</div>
+<div class="container">
+    <header>
+        <h1>Home</h1>
+        <div class="icons">
+            <i class="bi bi-list"></i>
+            <i class="bi bi-bell"></i>
+        </div>
+    </header>
+
+    <section class="balance-card">
+        <div class="balance-info">
+            <h2>Total Balance</h2>
+            <p class="balance-amount">₹2,43,325.00</p>
+        </div>
+        <div class="balance-details">
+            <div class="income">
+                <div style="display:flex; gap:8px;">
+                    <i class="bi bi-arrow-down-circle"></i>
+                    <p>Income</p>
+                </div>
+                <p>₹45,280.00</p>
+            </div>
+            <div class="expenses">
+                <div style="display:flex; gap:8px;">
+                    <i class="bi bi-arrow-up-circle"></i>
+                    <p>Expenses</p>
+                </div>
+                <p>₹10,140.00</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="transactions">
+        <div class="transactions-header">
+            <h3>Transactions</h3>
+            <a href="#">See All</a>
+        </div>
+
+        <div class="transaction-item expense">
+            <div>
+                <h4>Education</h4>
+                <p>Lorem ipsum dolor sit amet...</p>
+                <span>10:34 AM</span>
+            </div>
+            <span class="amount">- ₹55,600</span>
+        </div>
+
+        <div class="transaction-item income">
+            <div>
+                <h4>Income</h4>
+                <p>Lorem ipsum dolor sit amet...</p>
+                <span>7:20 PM</span>
+            </div>
+            <span class="amount">+ ₹40,000</span>
+        </div>
+
+        <div class="transaction-item expense">
+            <div>
+                <h4>Grocery</h4>
+                <p>Lorem ipsum dolor sit amet...</p>
+                <span>5:35 PM</span>
+            </div>
+            <span class="amount">- ₹550</span>
+        </div>
+
+        <div class="transaction-item expense">
+            <div>
+                <h4>Transport</h4>
+                <p>Lorem ipsum dolor sit amet...</p>
+                <span>9:30 AM</span>
+            </div>
+            <span class="amount">- ₹200</span>
+        </div>
+    </section>
 </div>

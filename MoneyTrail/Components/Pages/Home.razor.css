@@ -1,113 +1,111 @@
-@media(max-width : 480px) {
-    .expense-body {
-        background-color: #000000;
-        width: 100%;
-        min-height: 100vh;
-        padding: 0;
-        margin: 0;
-        color: #ffffff;
-    }
-    .expense-body .expense-header {
-        background-color: #3C3A3A;
-        height:72px;
-        width:100%;
-        display:flex;
-        align-items:center;
-        
-    }
-    .expense-body .sepration-line{
-        background-color: #5A5656;
-        height: 0.7px;
+.container {
+    font-family: 'Arial', sans-serif;
+    padding: 20px;
+}
+
+/* Header */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.icons {
+    display: flex;
+    gap: 15px;
+}
+
+.icons i {
+    font-size: 22px;
+    cursor: pointer;
+}
+
+/* Balance Card */
+.balance-card {
+    background: linear-gradient(45deg, #8556FE, #DE559C, #FFA173);
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+    text-align: center;
+    margin-top: 20px;
+    color: white; 
+}
+
+.balance-amount {
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.balance-details {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 15px;
+}
+
+.balance-details div {
+    text-align: center;
+}
+
+.income,
+.expenses {
+    font-size: 16px;
+}
+
+/* Transactions Section */
+.transactions {
+    margin-top: 20px;
+}
+
+.transactions-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+    .transactions-header a {
+        color: gray;
+        font-size: 14px;
+        text-decoration: none;
     }
 
-    .expense-body .expense-header i {
-        font-size: 22px;
-    }
+.transaction-item {
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.1);
+    margin: 10px 0;
+}
 
-    .expense-body .expense-header h1{
-        margin-top:8px;
-    }
-    .expense-body .expense-middle {
-        height: 93px;
-        display: flex;
-        width:100%;
-    }
-    .expense-middle .expense-middle-left{
-        width:50%;
-        padding-left:10px;
-    }
-    .expense-middle .expense-middle-right {
-        width: 50%;
-        display: flex;
-        padding-right: 10px;
-        flex-direction: column;
-        align-items: flex-end; /* Aligns text/icons to the right */
-    }
-    .expense-middle .expense-middle-left .ex-category{
-        font-size: 22px;
-        font-weight:600;
-        margin-top:6px;
-        margin-bottom:10px;
-    }
-    .expense-middle .expense-middle-left .ex-date{
-        font-size:12px;
-        color: #908D8D;
-        margin-bottom:12px;
-    }
-    .expense-middle .expense-middle-left .ex-desc{
-        font-size:16px;
-    }
-    .expense-middle .expense-middle-right .ex-amount{
-        margin-bottom:0px;
-        font-size:28px;
-    }
-    .expense-middle .expense-middle-right .ex-status-paid{
-        font-size: 16px;
-        color: #2DAD3A;
-        margin-bottom:12px;
-    }
+.transaction-item h4 {
+    margin: 0;
+    font-size: 18px;
+}
 
-    .expense-middle .expense-middle-right .ex-status-pending {
-        font-size: 16px;
-        color: #FF0000;
-        margin-bottom: 12px;
-    }
+.transaction-item p {
+    margin: 5px 0;
+    font-size: 14px;
+    color: gray;
+}
 
-    .expense-body .expense-footer {
-        position: fixed;
-        bottom: 0;
-        width: 100%;
-        height: 34px;
-        background: #3C3A3A;
-    }
-    .expense-body .expense-footer p{
-        color: #ffffff;
-         margin-top:4px;
-        text-align: center;
-    }
+.transaction-item span {
+    font-size: 12px;
+    color: gray;
+}
 
-    /*To prevent overflowing of text*/
-    .ex-desc{
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
+.transaction-item .amount {
+    font-size: 18px;
+    font-weight: bold;
+}
 
+.transaction-item.income .amount {
+    color: green;
+}
 
-    /*icon tag on hover will show a hand cursor*/
-    i{
-        cursor: pointer
-    }
-
-    .expense-body .ex-create{
-        font-size: 24px;
-        font-weight:100;
-        position:fixed;
-        bottom:38px;
-        right:12px;
-    }
-
-    .expense-body .expense-middle .expense-middle-right .ex-tools a{
-        color:#ffffff;
-    }
+.transaction-item.expense .amount {
+    color: red;
 }

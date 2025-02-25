@@ -1,35 +1,26 @@
-﻿@page "/Description/{Id}"
+﻿@page "/uhuh"
 
 <link href="Desc.razor.css" rel="stylesheet" />
 
 
 <div class="desc-body">
     <div class="desc-header">
-        <a href="/"><i class="bi bi-chevron-left"></i></a>
         <h1>Expenses Details</h1>
     </div>
     <div class="desc-content">
-        <h1>@expense.Category.Name</h1>
-        <hr class="divider" width="62%" size="2">
-        <p class="desc-amount">₹@expense.Amount.ToString("#,##0.00")</p>
-        <hr class="divider" width="34%" size="2">
-        <p class="desc-date">@expense.Date.ToString("dd MMMM yyyy, h:mm tt") </p>
-        <hr class="divider" width="24%" size="2">
-        @if (ExpenseService.ExpensePaid(expense) == "Paid")
-        {
-            <p class="desc-status-paid">@ExpenseService.ExpensePaid(expense)</p>
-        }
-        else
-        {
-            <p class="desc-status-pending">@ExpenseService.ExpensePaid(expense)</p>
-        }
-        <p class="desc-title">Description</p>
+        <h1><b>Education</b></h1>
+        
+        <p class="desc-amount">₹20,000</p>
+        
+        <p class="desc-date">25 Feb 2025, 9:30 AM </p>
+        
         <div class="desc-box">
-            <p>@expense.Description</p>
+            <p>kjnkwenjkfwofewnflewnf</p>
         </div>
     </div>
     <div class="desc-footer">
-        <p>Edit</p>
+        <button>Edit <i class="bi bi-pen" style="margin-left:8px;"></i></button>
+        <button>Delete<i class="bi bi-trash" style="margin-left:8px;"></i></button>
     </div>
 </div>
 
