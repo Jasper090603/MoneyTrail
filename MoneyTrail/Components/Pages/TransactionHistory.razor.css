@@ -103,6 +103,13 @@
     color: #888;
 }
 
+.description {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    width: 20rem;
+}
+
 /* Transaction Amount */
 .transaction-amount {
     text-align: right;

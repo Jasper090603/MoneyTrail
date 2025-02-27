@@ -2,8 +2,8 @@
 
 public class Category
 {
-    public UInt32 Id { get; set; }
-    public string? Name { get; set; }
+    public int Id { get; set; }
+    public string Name { get; set; }
 }
 
 

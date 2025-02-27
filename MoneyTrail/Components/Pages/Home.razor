@@ -1,4 +1,4 @@
-﻿@page "/uiiy"
+﻿@page "/"
 
 <link href="Home.razor.css" rel="stylesheet" />
 
@@ -30,7 +30,7 @@
                     <i class="bi bi-arrow-up-circle"></i>
                     <p>Expenses</p>
                 </div>
-                <p>₹10,140.00</p>
+                <p>₹@TotalAmount().ToString("#,##0.00")</p>
             </div>
         </div>
     </section>
@@ -38,43 +38,46 @@
     <section class="transactions">
         <div class="transactions-header">
             <h3>Transactions</h3>
-            <a href="#">See All</a>
+            <a href="History">See All</a>
         </div>
 
-        <div class="transaction-item expense">
-            <div>
-                <h4>Education</h4>
-                <p>Lorem ipsum dolor sit amet...</p>
-                <span>10:34 AM</span>
+        @foreach (var expense in expenses.Take(3))
+        {
+            <div class="transaction-item expense" @onclick="() => ViewExpense(expense)">
+                <div>
+                    <h4>@expense.Category.Name</h4>
+                    <p class="description">@expense.Description</p>
+                    <span>@expense.Date.ToString("h:mm tt")</span>
+                </div>
+                <span class="amount">- ₹@expense.Amount</span>
             </div>
-            <span class="amount">- ₹55,600</span>
-        </div>
+        }
 
-        <div class="transaction-item income">
-            <div>
-                <h4>Income</h4>
-                <p>Lorem ipsum dolor sit amet...</p>
-                <span>7:20 PM</span>
-            </div>
-            <span class="amount">+ ₹40,000</span>
-        </div>
+        @* <div class="transaction-item income"> *@
+        @*     <div> *@
+        @*         <h4>Income</h4> *@
+        @*         <p>Lorem ipsum dolor sit amet...</p> *@
+        @*         <span>7:20 PM</span> *@
+        @*     </div> *@
+        @*     <span class="amount">+ ₹40,000</span> *@
+        @* </div> *@
 
-        <div class="transaction-item expense">
-            <div>
-                <h4>Grocery</h4>
-                <p>Lorem ipsum dolor sit amet...</p>
-                <span>5:35 PM</span>
-            </div>
-            <span class="amount">- ₹550</span>
-        </div>
+        @* <div class="transaction-item expense"> *@
+        @*     <div> *@
+        @*         <h4>Grocery</h4> *@
+        @*         <p>Lorem ipsum dolor sit amet...</p> *@
+        @*         <span>5:35 PM</span> *@
+        @*     </div> *@
+        @*     <span class="amount">- ₹550</span> *@
+        @* </div> *@
 
-        <div class="transaction-item expense">
-            <div>
-                <h4>Transport</h4>
-                <p>Lorem ipsum dolor sit amet...</p>
-                <span>9:30 AM</span>
-            </div>
-            <span class="amount">- ₹200</span>
-        </div>
+        @* <div class="transaction-item expense"> *@
+        @*     <div> *@
+        @*         <h4>Transport</h4> *@
+        @*         <p>Lorem ipsum dolor sit amet...</p> *@
+        @*         <span>9:30 AM</span> *@
+        @*     </div> *@
+        @*     <span class="amount">- ₹200</span> *@
+        @* </div> *@
     </section>
 </div>

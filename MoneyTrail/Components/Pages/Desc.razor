@@ -1,4 +1,4 @@
-﻿@page "/uhuh"
+﻿@page "/Description/{Id}"
 
 <link href="Desc.razor.css" rel="stylesheet" />
 
@@ -8,19 +8,19 @@
         <h1>Expenses Details</h1>
     </div>
     <div class="desc-content">
-        <h1><b>Education</b></h1>
+        <h1><b>@expense.Category.Name</b></h1>
         
-        <p class="desc-amount">₹20,000</p>
+        <p class="desc-amount">₹@expense.Amount.ToString("#,##0.00")</p>
         
-        <p class="desc-date">25 Feb 2025, 9:30 AM </p>
+        <p class="desc-date">@expense.Date.ToString("MMM yyyy, h:mm tt")</p>
         
         <div class="desc-box">
-            <p>kjnkwenjkfwofewnflewnf</p>
+            <p>@expense.Description</p>
         </div>
     </div>
     <div class="desc-footer">
         <button>Edit <i class="bi bi-pen" style="margin-left:8px;"></i></button>
-        <button>Delete<i class="bi bi-trash" style="margin-left:8px;"></i></button>
+        <button @onclick="() => DeleteExpense(ExpenseService.GetExpensebyId(Id))">Delete<i class="bi bi-trash" style="margin-left:8px;"></i></button>
     </div>
 </div>
 

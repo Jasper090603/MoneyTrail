@@ -6,40 +6,35 @@
             <h2>Add Expense</h2>
 
             <div class="buttons">
-                <button class="cash">💰 Cash</button>
-                <button class="category">📂 Category ⌄</button>
-                <button class="paid">✔ Paid ⌄</button>
+                <select class="cash" value=@(NewExpense.PaymentMethod.Id.ToString()) @onchange=@(e=> OnSelectPaymentMethod(Convert.ToInt16(e.Value)))>
+                    @foreach(var paymentMethod in PaymentMethods)
+                    {
+                        <option value=@paymentMethod.Id.ToString()>@paymentMethod.Name</option>
+                    }
+                </select>
+                <select class="category" value=@(NewExpense.Category.Id.ToString()) @onchange=@(e=> OnSelectCategory(Convert.ToInt16(e.Value)))>
+                    @foreach (var category in categories)
+                    {
+                        <option value=@category.Id.ToString()>@category.Name</option>
+                    }
+                </select>
+                <select class="paid" @bind=PaidString>
+                    <option value="true">Paid</option>
+                    <option value="false">Pending</option>
+                </select>
             </div>
 
-            <h1 class="amount">₹ 25,000.00</h1>
-            <p>Add comment...</p>
+            <input type="text" @bind="Amount"/>
+            <input type="text" placeholder="Add Comment" @bind="NewExpense.Description" />
 
             <div class="keypad">
-                <button>1</button> <button>2</button> <button>3</button>
-                <button>4</button> <button>5</button> <button>6</button>
-                <button>7</button> <button>8</button> <button>9</button>
-                <button class="rupee">₹</button> <button>0</button> <button>.</button>
-                <button class="delete">⌫</button> <button class="calendar">📅</button>
-                <button class="submit">✔</button>
+                <button @onclick="() => AppendValue('1')">1</button> <button @onclick="() => AppendValue('2')">2</button> <button @onclick="() => AppendValue('3')">3</button>
+                <button @onclick="() => AppendValue('4')">4</button> <button @onclick="() => AppendValue('5')">5</button> <button @onclick="() => AppendValue('6')">6</button>
+                <button @onclick="() => AppendValue('7')">7</button> <button @onclick="() => AppendValue('8')">8</button> <button @onclick="() => AppendValue('9')">9</button>
+                <button class="rupee">₹</button> <button @onclick="() => AppendValue('0')">0</button> <button @onclick="() => AppendValue('.')">.</button>
+                <button class="delete" @onclick="() => DeleteValue()">⌫</button> <input class="calendar" type="date" @bind="NewExpense.Date"/>
+                <button class="submit" @onclick="Create">✔</button>
             </div>
         </div>
     </div>
 </div>
-
-@code {
-    private bool IsPopupVisible { get; set; } = false;
-
-    public void ShowPopup()
-    {
-        IsPopupVisible = true;
-    }
-
-    private void ClosePopup()
-    {
-        IsPopupVisible = false;
-        OnClose.InvokeAsync();
-    }
-
-    [Parameter] public EventCallback OnClose { get; set; }
-}
-

@@ -1,4 +1,4 @@
-﻿@page "/"
+﻿@page "/History"
 
 <div class="transaction-container">
     <h1>Transaction History</h1>
@@ -6,11 +6,11 @@
     <div class="filter-buttons">
         <div class="toggle-container">
             <button class="toggle-btn @(selectedCategory == "expenses" ? "active" : "")"
-                    @onclick='() => ToggleCategory("expenses")'>
+            @onclick='() => ToggleCategory("expenses")'>
                 Expenses
             </button>
             <button class="toggle-btn @(selectedCategory == "income" ? "active" : "")"
-                    @onclick='() => ToggleCategory("income")'>
+            @onclick='() => ToggleCategory("income")'>
                 Income
             </button>
         </div>
@@ -18,132 +18,115 @@
     </div>
 
     <div class="month-section">
-        <h2>February 2025</h2>
+        @* <h2>February 2025</h2> *@
 
-        <div class="transaction-card">
-            <div class="date-box">
-                <span class="date">12</span>
-                <span class="month">FEB</span>
+        @foreach(var expense in expenses)
+        {
+            <div class="transaction-card">
+                <div class="date-box">
+                    <span class="date">@expense.Date.ToString("dd")</span>
+                    <span class="month">@expense.Date.ToString("MMM")</span>
+                </div>
+                <div class="transaction-details" @onclick="() => ViewExpense(expense)">
+                    <h3>@expense.Category.Name</h3>
+                    <p class="description">@expense.Description</p>
+                    <span class="time">@expense.Date.ToString("ddd   h:mm tt")</span>
+                </div>
+                <div class="transaction-amount">
+                    <span>₹@expense.Amount</span>
+                    <span class="payment-method">@expense.PaymentMethod.Name ✅</span>
+                </div>
+                <button class="menu-btn" @onclick="ToggleMenu">
+                    ⋮
+                </button>
+                <div class="menu @(isMenuOpen ? "show" : "")">
+                    <button class="menu-item">Edit<i class="bi bi-pen" style="margin-left:6px;"></i></button>
+                    <button class="menu-item">Delete<i class="bi bi-trash" style="margin-left:4px;"></i></button>
+                </div>
             </div>
-            <div class="transaction-details">
-                <h3>Transport</h3>
-                <p>Lorem ipsum dolor sit amet...</p>
-                <span class="time">Fri 9:30 AM</span>
-            </div>
-            <div class="transaction-amount">
-                <span>₹200</span>
-                <span class="payment-method">Cash ✅</span>
-            </div>
-            <button class="menu-btn" @onclick="ToggleMenu">
-                ⋮
-            </button>
-            <div class="menu @(isMenuOpen ? "show" : "")">
-                <button class="menu-item">Edit<i class="bi bi-pen" style="margin-left:6px;"></i></button>
-                <button class="menu-item">Delete<i class="bi bi-trash" style="margin-left:4px;"></i></button>
-            </div>
-        </div>
+        }
+        
 
-        <div class="transaction-card">
-            <div class="date-box">
-                <span class="date">17</span>
-                <span class="month">FEB</span>
-            </div>
-            <div class="transaction-details">
-                <h3>Groceries</h3>
-                <p>Lorem ipsum dolor sit amet...</p>
-                <span class="time">Fri 9:30 AM</span>
-            </div>
-            <div class="transaction-amount">
-                <span>₹20000</span>
-                <span class="payment-method">Cash ✅</span>
-            </div>
-            <button class="menu-btn" @onclick="ToggleMenu">
-                ⋮
-            </button>
-            <div class="menu @(isMenuOpen ? "show" : "")">
-                <button class="menu-item">Edit<i class="bi bi-pen" style="margin-left:6px;"></i></button>
-                <button class="menu-item">Delete<i class="bi bi-trash" style="margin-left:4px;"></i></button>
-            </div>
-        </div>
+        @* <div class="transaction-card"> *@
+        @*     <div class="date-box"> *@
+        @*         <span class="date">17</span> *@
+        @*         <span class="month">FEB</span> *@
+        @*     </div> *@
+        @*     <div class="transaction-details"> *@
+        @*         <h3>Groceries</h3> *@
+        @*         <p>Lorem ipsum dolor sit amet...</p> *@
+        @*         <span class="time">Fri 9:30 AM</span> *@
+        @*     </div> *@
+        @*     <div class="transaction-amount"> *@
+        @*         <span>₹20000</span> *@
+        @*         <span class="payment-method">Cash ✅</span> *@
+        @*     </div> *@
+        @*     <button class="menu-btn" @onclick="ToggleMenu"> *@
+        @*         ⋮ *@
+        @*     </button> *@
+        @*     <div class="menu @(isMenuOpen ? "show" : "")"> *@
+        @*         <button class="menu-item">Edit<i class="bi bi-pen" style="margin-left:6px;"></i></button> *@
+        @*         <button class="menu-item">Delete<i class="bi bi-trash" style="margin-left:4px;"></i></button> *@
+        @*     </div> *@
+        @* </div> *@
 
-        <div class="transaction-card">
-            <div class="date-box">
-                <span class="date">25</span>
-                <span class="month">FEB</span>
-            </div>
-            <div class="transaction-details">
-                <h3>Education</h3>
-                <p>Lorem ipsum dolor sit amet...</p>
-                <span class="time">Fri 9:30 AM</span>
-            </div>
-            <div class="transaction-amount">
-                <span>₹20000</span>
-                <span class="payment-method">UPI ⏳</span>
-            </div>
-            <button class="menu-btn">⋮</button>
-        </div>
+        @* <div class="transaction-card"> *@
+        @*     <div class="date-box"> *@
+        @*         <span class="date">25</span> *@
+        @*         <span class="month">FEB</span> *@
+        @*     </div> *@
+        @*     <div class="transaction-details"> *@
+        @*         <h3>Education</h3> *@
+        @*         <p>Lorem ipsum dolor sit amet...</p> *@
+        @*         <span class="time">Fri 9:30 AM</span> *@
+        @*     </div> *@
+        @*     <div class="transaction-amount"> *@
+        @*         <span>₹20000</span> *@
+        @*         <span class="payment-method">UPI ⏳</span> *@
+        @*     </div> *@
+        @*     <button class="menu-btn">⋮</button> *@
+        @* </div> *@
     </div>
 
-    <div class="month-section">
-        <h2>March 2025</h2>
+    @* <div class="month-section"> *@
+        @* <h2>March 2025</h2> *@
 
-        <div class="transaction-card">
-            <div class="date-box">
-                <span class="date">06</span>
-                <span class="month">MAR</span>
-            </div>
-            <div class="transaction-details">
-                <h3>Entertainment</h3>
-                <p>Lorem ipsum dolor sit amet...</p>
-                <span class="time">Fri 9:30 AM</span>
-            </div>
-            <div class="transaction-amount">
-                <span>₹350</span>
-                <span class="payment-method">Card ✅</span>
-            </div>
-            <button class="menu-btn">⋮</button>
-        </div>
+        @* <div class="transaction-card"> *@
+            @* <div class="date-box"> *@
+                @* <span class="date">06</span> *@
+                @* <span class="month">MAR</span> *@
+            @* </div> *@
+            @* <div class="transaction-details"> *@
+                @* <h3>Entertainment</h3> *@
+                @* <p>Lorem ipsum dolor sit amet...</p> *@
+                @* <span class="time">Fri 9:30 AM</span> *@
+            @* </div> *@
+            @* <div class="transaction-amount"> *@
+                @* <span>₹350</span> *@
+                @* <span class="payment-method">Card ✅</span> *@
+            @* </div>/ *@
+            @* <button class="menu-btn">⋮</button> *@
+        @* </div> *@
 
-        <div class="transaction-card">
-            <div class="date-box">
-                <span class="date">20</span>
-                <span class="month">MAR</span>
-            </div>
-            <div class="transaction-details">
-                <h3>Rent</h3>
-                <p>Lorem ipsum dolor sit amet...</p>
-                <span class="time">Fri 9:30 AM</span>
-            </div>
-            <div class="transaction-amount">
-                <span>₹18000</span>
-                <span class="payment-method">UPI ✅</span>
-            </div>
-            <button class="menu-btn">⋮</button>
-        </div>
-    </div>
+        @* <div class="transaction-card"> *@
+        @*     <div class="date-box"> *@
+        @*         <span class="date">20</span> *@
+        @*         <span class="month">MAR</span> *@
+        @*     </div> *@
+        @*     <div class="transaction-details"> *@
+        @*         <h3>Rent</h3> *@
+        @*         <p>Lorem ipsum dolor sit amet...</p> *@
+        @*         <span class="time">Fri 9:30 AM</span> *@
+        @*     </div> *@
+        @*     <div class="transaction-amount"> *@
+        @*         <span>₹18000</span> *@
+        @*         <span class="payment-method">UPI ✅</span> *@
+        @*     </div> *@
+        @*     <button class="menu-btn">⋮</button> *@
+        @* </div> *@
+    @* </div> *@
 </div>
 @if (isMenuOpen)
 {
     <div class="overlay" @onclick="CloseMenu"></div>
-}
-
-@code {
-    private string selectedCategory = "expenses";
-
-    private void ToggleCategory(string category)
-    {
-        selectedCategory = category;
-    }
-
-    private bool isMenuOpen = false;
-
-    private void ToggleMenu()
-    {
-        isMenuOpen = !isMenuOpen;
-    }
-
-    private void CloseMenu()
-    {
-        isMenuOpen = false;
-    }
 }

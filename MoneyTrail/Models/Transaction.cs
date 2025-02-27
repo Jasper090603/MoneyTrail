@@ -9,7 +9,7 @@ public class Transaction
 
     public decimal Amount { get; set; }
 
-    public string? Description { get; set; }
+    public string Description { get; set; }
 
-    public PaymentMethod? PaymentMethod { get; set; }
+    public PaymentMethod PaymentMethod { get; set; }
 }
