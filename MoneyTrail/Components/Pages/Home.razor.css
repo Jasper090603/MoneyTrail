@@ -114,5 +114,5 @@ header {
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        width: 20rem; /* Adjust width as needed */
+        width: 14rem; /* Adjust width as needed */
     }

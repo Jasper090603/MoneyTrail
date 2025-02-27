@@ -1,6 +1,21 @@
+.popup-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(5px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+/* Popup Container */
 .popup-container {
     position: fixed;
-    bottom: 80px;
+    bottom: 0;
     left: 0;
     width: 100%;
     background: white;
@@ -10,24 +25,31 @@
     transition: transform 0.3s ease-in-out;
 }
 
+/* Heading */
 .popup h2 {
     text-align: center;
-    font-size: 20px;
+    font-size: 18px;
+    font-weight: bold;
 }
 
+/* Button Row */
 .buttons {
     display: flex;
     justify-content: space-around;
     margin: 10px 0;
 }
 
-    .buttons button {
-        border-radius: 20px;
-        padding: 10px;
-        border: none;
-        font-size: 14px;
-        cursor: pointer;
-    }
+/* Styled Select Fields */
+.styled-select {
+    padding: 8px 16px;
+    border: none;
+    font-size: 14px;
+    border-radius: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    appearance: none;
+    text-align: center;
+}
 
 .cash {
     background: #b0c4ff;
@@ -41,12 +63,28 @@
     background: #d8b0ff;
 }
 
+/* Amount Display */
 .amount {
     text-align: center;
     font-size: 32px;
     font-weight: bold;
+    margin-top: 10px;
 }
 
+/* Comment Input */
+.comment-input {
+    display: block;
+    width: 90%;
+    margin: 10px auto;
+    border: none;
+    border-bottom: 2px solid #ccc;
+    font-size: 14px;
+    text-align: center;
+    padding: 5px;
+    outline: none;
+}
+
+/* Keypad */
 .keypad {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -54,22 +92,58 @@
     margin-top: 10px;
 }
 
+    /* Keypad Buttons */
     .keypad button {
         padding: 15px;
         font-size: 20px;
         border-radius: 10px;
         border: none;
         cursor: pointer;
+        background: #f1f1f1;
     }
 
-.rupee, .delete, .calendar, .submit {
-    background: #ffb0b0;
+        .keypad button:active {
+            background: #e0e0e0;
+        }
+
+
+.rupee {
+    background-color: #FDC4C5;
 }
 
-.submit {
-    background: black;
-    color: white;
+.delete {
+    background-color: #FDC4C6;
 }
+
+.calendar {
+    background-color: #D1E1FF;
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 16px;
+    text-align: center;
+    width: 100%;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    position: relative;
+    border:none;
+}
+    .calendar::-webkit-calendar-picker-indicator {
+        position: absolute;
+        right: 10px; /* Adjust to move the icon */
+        top: 50%;
+        transform: translateY(-50%);
+        cursor: pointer;
+    }
+
+.submit {
+    background-color: #1E1E1E;
+    color: white;
+    font-weight: bold;
+    font-size: 24px;
+}
+
+
 
 .close-btn {
     position: absolute;
@@ -83,6 +157,5 @@
 }
 
     .close-btn:hover {
-        color:  red;
-            
+        color: red;
     }
