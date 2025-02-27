@@ -12,6 +12,8 @@ namespace MoneyTrail.Components.Pages
 
         private List<Expense> filteredExpenses = new();
 
+        private List<Expense> RecentExpenses = new();
+
         [Inject]
         private ExpenseService ExpenseService { get; set; } = default!;
 
@@ -22,6 +24,7 @@ namespace MoneyTrail.Components.Pages
         protected override void OnInitialized()
         {
             ReadExpenses();
+            RecentExpensesFilter();
 
             base.OnInitialized();
         }
@@ -32,32 +35,6 @@ namespace MoneyTrail.Components.Pages
             expenses = ExpenseService.ReadData();
             filteredExpenses = expenses;
         }
-
-        public void CreateExpense()
-        {
-            Expense expense = new Expense
-            {
-                Id = Guid.NewGuid(),
-                Date = DateTime.Now,
-                Amount = 200,
-                Description = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer dictum libero vel cursus ultrices. Sed eget felis nibh. Cras nec egestas lorem. Nullam mi velit, auctor consequat risus sed, ornare fringilla metus. Nunc nec odio et eros mattis posuere id vel orci. Integer nisi quam, commodo eu lectus non, ullamcorper.",
-                PaymentMethod = new PaymentMethod
-                {
-                    Id = 1,
-                    Name = "Cash",
-                },
-                Category = new Category
-                {
-                    Id = 1,
-                    Name = "Food"
-                },
-                Paid = false
-            };
-
-            errorText = ExpenseService.Create(expense);
-            ReadExpenses();
-        }
-
 
         public void UpdateExpense()
         {
@@ -96,6 +73,10 @@ namespace MoneyTrail.Components.Pages
             filteredExpenses = expenses.Where(x => x.Amount <= 1000).ToList();
         }
 
+        private void RecentExpensesFilter()
+        {
+            RecentExpenses = expenses.OrderByDescending(x => x.Date).Take(3).ToList();
+        }
 
         private void RemoveFilter() => filteredExpenses = expenses;
 

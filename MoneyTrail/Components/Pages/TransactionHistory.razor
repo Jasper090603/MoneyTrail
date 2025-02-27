@@ -6,11 +6,11 @@
     <div class="filter-buttons">
         <div class="toggle-container">
             <button class="toggle-btn @(selectedCategory == "expenses" ? "active" : "")"
-            @onclick='() => ToggleCategory("expenses")'>
+                    @onclick='() => ToggleCategory("expenses")'>
                 Expenses
             </button>
             <button class="toggle-btn @(selectedCategory == "income" ? "active" : "")"
-            @onclick='() => ToggleCategory("income")'>
+                    @onclick='() => ToggleCategory("income")'>
                 Income
             </button>
         </div>
@@ -18,10 +18,16 @@
     </div>
 
     <div class="month-section">
-        @* <h2>February 2025</h2> *@
-
-        @foreach(var expense in expenses)
+        @* Group expenses by year and month, then order descending by date *@
+        @foreach (var group in expenses
+                   .GroupBy(e => new { e.Date.Year, e.Date.Month })
+                   .OrderByDescending(g => new DateTime(g.Key.Year, g.Key.Month, 1)))
         {
+            var monthHeader = new DateTime(group.Key.Year, group.Key.Month, 1)
+                                .ToString("MMMM yyyy");
+                <h2>@monthHeader</h2>
+            @foreach (var expense in group)
+            {
             <div class="transaction-card">
                 <div class="date-box">
                     <span class="date">@expense.Date.ToString("dd")</span>
@@ -36,97 +42,24 @@
                     <span>₹@expense.Amount</span>
                     <span class="payment-method">@expense.PaymentMethod.Name ✅</span>
                 </div>
-                <button class="menu-btn" @onclick="ToggleMenu">
-                    ⋮
-                </button>
-                <div class="menu @(isMenuOpen ? "show" : "")">
-                    <button class="menu-item">Edit<i class="bi bi-pen" style="margin-left:6px;"></i></button>
-                    <button class="menu-item">Delete<i class="bi bi-trash" style="margin-left:4px;"></i></button>
-                </div>
+                    <button class="menu-btn" @onclick="() => ToggleMenu(expense.Id)">
+                        ⋮
+                    </button>
+                    <div class="menu @(openMenuExpenseId == expense.Id ? "show" : "")">
+                        <button class="menu-item" @onclick="() => OpenEditPopup(expense)">Edit<i class="bi bi-pen" style="margin-left:6px;"></i></button>
+                        <button class="menu-item" @onclick="() => DeleteExpense(ExpenseService.GetExpensebyId(expense.Id))">Delete<i class="bi bi-trash" style="margin-left:4px;"></i></button>
+                    </div>
             </div>
+            }
         }
-        
-
-        @* <div class="transaction-card"> *@
-        @*     <div class="date-box"> *@
-        @*         <span class="date">17</span> *@
-        @*         <span class="month">FEB</span> *@
-        @*     </div> *@
-        @*     <div class="transaction-details"> *@
-        @*         <h3>Groceries</h3> *@
-        @*         <p>Lorem ipsum dolor sit amet...</p> *@
-        @*         <span class="time">Fri 9:30 AM</span> *@
-        @*     </div> *@
-        @*     <div class="transaction-amount"> *@
-        @*         <span>₹20000</span> *@
-        @*         <span class="payment-method">Cash ✅</span> *@
-        @*     </div> *@
-        @*     <button class="menu-btn" @onclick="ToggleMenu"> *@
-        @*         ⋮ *@
-        @*     </button> *@
-        @*     <div class="menu @(isMenuOpen ? "show" : "")"> *@
-        @*         <button class="menu-item">Edit<i class="bi bi-pen" style="margin-left:6px;"></i></button> *@
-        @*         <button class="menu-item">Delete<i class="bi bi-trash" style="margin-left:4px;"></i></button> *@
-        @*     </div> *@
-        @* </div> *@
-
-        @* <div class="transaction-card"> *@
-        @*     <div class="date-box"> *@
-        @*         <span class="date">25</span> *@
-        @*         <span class="month">FEB</span> *@
-        @*     </div> *@
-        @*     <div class="transaction-details"> *@
-        @*         <h3>Education</h3> *@
-        @*         <p>Lorem ipsum dolor sit amet...</p> *@
-        @*         <span class="time">Fri 9:30 AM</span> *@
-        @*     </div> *@
-        @*     <div class="transaction-amount"> *@
-        @*         <span>₹20000</span> *@
-        @*         <span class="payment-method">UPI ⏳</span> *@
-        @*     </div> *@
-        @*     <button class="menu-btn">⋮</button> *@
-        @* </div> *@
     </div>
-
-    @* <div class="month-section"> *@
-        @* <h2>March 2025</h2> *@
-
-        @* <div class="transaction-card"> *@
-            @* <div class="date-box"> *@
-                @* <span class="date">06</span> *@
-                @* <span class="month">MAR</span> *@
-            @* </div> *@
-            @* <div class="transaction-details"> *@
-                @* <h3>Entertainment</h3> *@
-                @* <p>Lorem ipsum dolor sit amet...</p> *@
-                @* <span class="time">Fri 9:30 AM</span> *@
-            @* </div> *@
-            @* <div class="transaction-amount"> *@
-                @* <span>₹350</span> *@
-                @* <span class="payment-method">Card ✅</span> *@
-            @* </div>/ *@
-            @* <button class="menu-btn">⋮</button> *@
-        @* </div> *@
-
-        @* <div class="transaction-card"> *@
-        @*     <div class="date-box"> *@
-        @*         <span class="date">20</span> *@
-        @*         <span class="month">MAR</span> *@
-        @*     </div> *@
-        @*     <div class="transaction-details"> *@
-        @*         <h3>Rent</h3> *@
-        @*         <p>Lorem ipsum dolor sit amet...</p> *@
-        @*         <span class="time">Fri 9:30 AM</span> *@
-        @*     </div> *@
-        @*     <div class="transaction-amount"> *@
-        @*         <span>₹18000</span> *@
-        @*         <span class="payment-method">UPI ✅</span> *@
-        @*     </div> *@
-        @*     <button class="menu-btn">⋮</button> *@
-        @* </div> *@
-    @* </div> *@
 </div>
-@if (isMenuOpen)
+@if (openMenuExpenseId != null)
 {
     <div class="overlay" @onclick="CloseMenu"></div>
+}
+
+@if (IsEditPopupVisible && editExpense != null)
+{
+    <EditExpensePopup ExpenseToEdit="editExpense" OnClose="CloseEditPopup" />
 }

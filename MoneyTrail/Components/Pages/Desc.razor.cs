@@ -21,11 +21,11 @@ namespace MoneyTrail.Components.Pages
 
         private string errorText;
 
+        private bool IsEditPopupVisible { get; set; } = false;
 
         private void ReadExpenses()
         {
             expenses = ExpenseService.ReadData();
-            //filteredExpenses = expenses;
         }
 
         protected override void OnInitialized()
@@ -33,10 +33,32 @@ namespace MoneyTrail.Components.Pages
             expense = ExpenseService.GetExpensebyId(Id);
         }
 
-        private void DeleteExpense(Expense expense)
+        private async Task DeleteExpense(Expense expense)
         {
-            errorText = ExpenseService.Delete(expense);
-            NavigationManager.NavigateTo("/History");
+            bool confirm = await Application.Current.MainPage.DisplayAlert(
+                "Confirm Delete",
+                "Are you sure you want to delete the expense?",
+                "Yes", "No");
+
+            if (confirm)
+            {
+                errorText = ExpenseService.Delete(expense);
+                NavigationManager.NavigateTo("/History");
+            }
+        }
+
+        private void OpenEditPopup()
+        {
+            IsEditPopupVisible = true;
+        }
+
+        // Closes the edit popup and refreshes the expense details if necessary.
+        private void CloseEditPopup()
+        {
+            IsEditPopupVisible = false;
+            // Optionally re-read the expense to get updated values after editing
+            expense = ExpenseService.GetExpensebyId(Id);
+            StateHasChanged();
         }
     }
 }

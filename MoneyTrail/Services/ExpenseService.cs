@@ -48,17 +48,6 @@ namespace MoneyTrail.Services
         }
 
 
-        //public string Delete(Expense expense)
-        //{
-        //    var data = ReadData();
-
-        //    data.Remove(expense);
-
-        //    var result = WriteData(data);
-
-        //    return "";
-        //}
-
 
         public string Update(Expense expense)
         {
@@ -196,6 +185,19 @@ namespace MoneyTrail.Services
             if (Guid.TryParse(Id, out Guid expenseId))
             {
                 expense = data.Find(x => x.Id == expenseId);
+            }
+
+            return expense;
+        }
+
+        public Expense GetExpensebyId(Guid Id)
+        {
+            var data = ReadData();
+            Expense expense = new Expense();
+
+            if (data != null && data.Any(x => x.Id == Id))
+            {
+                expense = data.Find(x => x.Id == Id);
             }
 
             return expense;

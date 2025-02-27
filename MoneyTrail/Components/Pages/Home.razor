@@ -41,7 +41,7 @@
             <a href="History">See All</a>
         </div>
 
-        @foreach (var expense in expenses.Take(3))
+        @foreach (var expense in RecentExpenses)
         {
             <div class="transaction-item expense" @onclick="() => ViewExpense(expense)">
                 <div>

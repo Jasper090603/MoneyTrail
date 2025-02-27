@@ -10,6 +10,9 @@ namespace MoneyTrail.Components.Pages
         [Inject]
         ExpenseService ExpenseService { get; set; }
 
+        [Inject]
+        NavigationManager NavigationManager { get; set; }
+
         private string Amount { get; set; }
 
         private string errorText;
@@ -17,6 +20,11 @@ namespace MoneyTrail.Components.Pages
         private string Result;
 
         private Expense NewExpense = new Expense() { Category = new Category(), PaymentMethod = new PaymentMethod() };
+
+        protected override void OnInitialized()
+        {
+            NewExpense.Date = DateTime.Now;
+        }
 
 
         /// <summary>
@@ -92,15 +100,18 @@ namespace MoneyTrail.Components.Pages
 
         private void Create()
         {
-            NewExpense.Id = new Guid();
             NewExpense.Amount = Convert.ToDecimal(Amount);
+            NewExpense.Id = Guid.NewGuid();
 
             errorText = ExpenseService.Create(NewExpense);
 
             if (String.IsNullOrWhiteSpace(errorText))
             {
-                Result = "Expense Created Successfully!";
+                Result = "Expense Added Successfully!";
                 ShowAlert(Result);
+
+                ClosePopup();
+                NavigationManager.NavigateTo("History/");
             }
             else
             {
@@ -121,6 +132,11 @@ namespace MoneyTrail.Components.Pages
         /// <param name="value"></param>
         private void AppendValue(char value)
         {
+            if (value == '.' && Amount.Contains('.'))
+            {
+                // Already contains a dot, so do nothing
+                return;
+            }
             Amount += value;
         }
 

@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using Microsoft.AspNetCore.Components;
+﻿using Microsoft.AspNetCore.Components;
 using MoneyTrail.Models;
 using MoneyTrail.Services;
 
@@ -15,6 +12,8 @@ namespace MoneyTrail.Components.Pages
         [Inject]
         NavigationManager NavigationManager { get; set; }
 
+        private string errorText;
+
         private string selectedCategory = "expenses";
 
         private List<Expense> expenses = new();
@@ -24,16 +23,25 @@ namespace MoneyTrail.Components.Pages
             selectedCategory = category;
         }
 
-        private bool isMenuOpen = false;
+        private Guid? openMenuExpenseId = null;
 
-        private void ToggleMenu()
+        private void ToggleMenu(Guid expenseId)
         {
-            isMenuOpen = !isMenuOpen;
+            if (openMenuExpenseId == expenseId)
+            {
+                // If the same expense's menu is already open, close it.
+                openMenuExpenseId = null;
+            }
+            else
+            {
+                // Open this expense's menu.
+                openMenuExpenseId = expenseId;
+            }
         }
 
         private void CloseMenu()
         {
-            isMenuOpen = false;
+            openMenuExpenseId = null;
         }
 
         protected override void OnInitialized()
@@ -47,12 +55,47 @@ namespace MoneyTrail.Components.Pages
         private void ReadExpenses()
         {
             expenses = ExpenseService.ReadData();
-            //filteredExpenses = expenses;
+        }
+
+        private async Task DeleteExpense(Expense expense)
+        {
+            bool confirm = await Application.Current.MainPage.DisplayAlert(
+                "Confirm Delete",
+                "Are you sure you want to delete the expense?",
+                "Yes", "No");
+
+            if (confirm)
+            {
+                errorText = ExpenseService.Delete(expense);
+                ReadExpenses();
+                NavigationManager.NavigateTo("/History");
+            }
         }
 
         private void ViewExpense(Expense expense)
         {
             NavigationManager.NavigateTo($"Description/{expense.Id}");
+        }
+
+
+        private Expense editExpense;
+
+        private bool IsEditPopupVisible = false;
+
+        private void OpenEditPopup(Expense expense)
+        {
+            // Optionally make a copy of the expense if you want to cancel edits.
+            editExpense = expense;
+            IsEditPopupVisible = true;
+            // Also close any open menus.
+            CloseMenu();
+        }
+
+        private void CloseEditPopup()
+        {
+            IsEditPopupVisible = false;
+            // Refresh the list after editing if needed.
+            ReadExpenses();
         }
     }
 }

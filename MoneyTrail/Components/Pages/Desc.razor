@@ -8,20 +8,25 @@
         <h1>Expenses Details</h1>
     </div>
     <div class="desc-content">
+        @expense.Id
         <h1><b>@expense.Category.Name</b></h1>
         
         <p class="desc-amount">₹@expense.Amount.ToString("#,##0.00")</p>
         
-        <p class="desc-date">@expense.Date.ToString("MMM yyyy, h:mm tt")</p>
+        <p class="desc-date">@expense.Date.ToString("d MMM yyyy, h:mm tt")</p>
         
         <div class="desc-box">
             <p>@expense.Description</p>
         </div>
     </div>
     <div class="desc-footer">
-        <button>Edit <i class="bi bi-pen" style="margin-left:8px;"></i></button>
+        <button @onclick="OpenEditPopup">Edit <i class="bi bi-pen" style="margin-left:8px;"></i></button>
         <button @onclick="() => DeleteExpense(ExpenseService.GetExpensebyId(Id))">Delete<i class="bi bi-trash" style="margin-left:8px;"></i></button>
     </div>
 </div>
 
+@if (IsEditPopupVisible)
+{
+    <EditExpensePopup ExpenseToEdit="expense" OnClose="CloseEditPopup" />
+}
 
