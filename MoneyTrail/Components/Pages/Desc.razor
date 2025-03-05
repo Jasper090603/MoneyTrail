@@ -5,14 +5,33 @@
 
 <div class="desc-body">
     <div class="desc-header">
-        <h1>Expenses Details</h1>
+        <h2>Expenses Details</h2>
     </div>
     <div class="desc-content">
-        @expense.Id
-        <h1><b>@expense.Category.Name</b></h1>
-        
-        <p class="desc-amount">₹@expense.Amount.ToString("#,##0.00")</p>
-        
+        @* @expense.Id *@
+        <h2><b>@expense.Category.Name</b></h2>
+
+        <div class="amount-payment">
+            <p class="desc-amount">₹@expense.Amount.ToString("#,##0.00")</p>
+            <p class="desc-paymentmethod">@expense.PaymentMethod.Name</p>
+        </div>
+
+        @if (ExpenseService.ExpensePaid(expense) == "Paid")
+        {
+            <div class="isPaidCheck">
+                <span class="desc-status-paid">@ExpenseService.ExpensePaid(expense)</span>
+                <img src="/icons/greentick.svg" alt="" style="width:20px; height:20px;" />
+            </div>
+            
+        }
+        else
+        {
+            <div>
+                <span class="desc-status-pending">@ExpenseService.ExpensePaid(expense)</span>
+               <img src="/icons/pending.svg" alt="" style="width:20px; height:20px;" />
+            </div>
+        }
+
         <p class="desc-date">@expense.Date.ToString("d MMM yyyy, h:mm tt")</p>
         
         <div class="desc-box">

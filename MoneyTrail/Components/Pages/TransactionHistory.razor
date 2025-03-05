@@ -6,11 +6,11 @@
     <div class="filter-buttons">
         <div class="toggle-container">
             <button class="toggle-btn @(selectedCategory == "expenses" ? "active" : "")"
-                    @onclick='() => ToggleCategory("expenses")'>
+            @onclick='() => ToggleCategory("expenses")'>
                 Expenses
             </button>
             <button class="toggle-btn @(selectedCategory == "income" ? "active" : "")"
-                    @onclick='() => ToggleCategory("income")'>
+            @onclick='() => ToggleCategory("income")'>
                 Income
             </button>
         </div>
@@ -20,34 +20,47 @@
     <div class="month-section">
         @* Group expenses by year and month, then order descending by date *@
         @foreach (var group in expenses
-                   .GroupBy(e => new { e.Date.Year, e.Date.Month })
-                   .OrderByDescending(g => new DateTime(g.Key.Year, g.Key.Month, 1)))
+                 .GroupBy(e => new { e.Date.Year, e.Date.Month })
+                 .OrderByDescending(g => new DateTime(g.Key.Year, g.Key.Month, 1)))
         {
             var monthHeader = new DateTime(group.Key.Year, group.Key.Month, 1)
                                 .ToString("MMMM yyyy");
-                <h2>@monthHeader</h2>
+            <h2 class="month-header">@monthHeader</h2>
             @foreach (var expense in group)
             {
-            <div class="transaction-card">
-                <div class="date-box">
-                    <span class="date">@expense.Date.ToString("dd")</span>
-                    <span class="month">@expense.Date.ToString("MMM")</span>
-                </div>
-                <div class="transaction-details" @onclick="() => ViewExpense(expense)">
-                    <h3>@expense.Category.Name</h3>
-                    <p class="description">@expense.Description</p>
-                    <span class="time">@expense.Date.ToString("ddd   h:mm tt")</span>
-                </div>
-                <div class="transaction-amount">
-                    <span>₹@expense.Amount</span>
-                    <span class="payment-method">@expense.PaymentMethod.Name ✅</span>
-                </div>
+                <div class="transaction-card @(ExpenseService.ExpensePaid(expense) == "Paid" ? "paid" : "pending")">
+                    <div class="date-box">
+                        <span class="date">@expense.Date.ToString("dd")</span>
+                        <span class="month">@expense.Date.ToString("MMM")</span>
+                    </div>
+                    <div class="transaction-details" @onclick="() => ViewExpense(expense)">
+                        <h3>@expense.Category.Name</h3>
+                        <p class="description">@expense.Description</p>
+                        <span class="time">@expense.Date.ToString("ddd   h:mm tt")</span>
+                    </div>
+                    <div class="transaction-amount">
+                        <span>₹@expense.Amount.ToString("#,##0.00")</span>
+                        <span class="payment-method" style="font-weight:normal;">@expense.PaymentMethod.Name 
+                            @if (ExpenseService.ExpensePaid(expense) == "Paid")
+                            {
+                                @* <img src="/icons/greentick.svg" alt="" style="width:15px; height:15px; margin-left:5px;" /> *@
+                            }
+                            else
+                            {
+                                @* <img src="/icons/pending.svg" alt="" style="width:15px; height:15px; margin-left:5px;" /> *@
+                            }
+                        </span>
+                    </div>
                     <button class="menu-btn" @onclick="() => ToggleMenu(expense.Id)">
                         ⋮
                     </button>
                     <div class="menu @(openMenuExpenseId == expense.Id ? "show" : "")">
-                        <button class="menu-item" @onclick="() => OpenEditPopup(expense)">Edit<i class="bi bi-pen" style="margin-left:6px;"></i></button>
-                        <button class="menu-item" @onclick="() => DeleteExpense(ExpenseService.GetExpensebyId(expense.Id))">Delete<i class="bi bi-trash" style="margin-left:4px;"></i></button>
+                        <div class="edit-button">
+                            <button class="menu-item" @onclick="() => OpenEditPopup(expense)"><i class="bi bi-pen" style="margin-left:6px;"></i>Edit</button>
+                        </div>
+                        <div class="delete-button">
+                            <button class="menu-item" @onclick="() => DeleteExpense(ExpenseService.GetExpensebyId(expense.Id))"><i class="bi bi-trash" style="margin-left:4px;"></i> Delete</button>
+                        </div>
                     </div>
             </div>
             }

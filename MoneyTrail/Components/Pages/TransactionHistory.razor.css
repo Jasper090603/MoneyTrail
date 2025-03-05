@@ -1,5 +1,10 @@
+.month-header{
+    padding-top: 20px;
+}
+
+
 .transaction-container {
-    padding: 20px;
+    padding: 8px;
     font-family: 'Poppins', sans-serif;
 }
 
@@ -51,27 +56,38 @@
 
 /* Transaction Cards */
 .transaction-card {
+
     background-color: white;
-    border-radius: 10px;
-    padding: 15px;
+    border-radius: 6px;
+    padding: 8px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
     margin-bottom: 10px;
     position: relative;
+    border-left:solid;
+    border-width: 5px;
 }
+    .transaction-card.paid {
+        border-left-color: #48B02C; /* adjust as needed */
+    }
+
+    /* Border for pending transactions (yellow) */
+    .transaction-card.pending {
+        border-left-color: #bb0000; /* adjust as needed */
+    }
 
 /* Date Box */
 .date-box {
     text-align: center;
-    width: 50px;
+    padding: 0 8px;   
     font-weight: bold;
     display: flex;
     flex-direction: column;
-    color: #FF6B6B;
+    color: black;
     align-items:center;
-    border-right:1px solid black; 
+    border-right:1px solid lightgrey; 
 }
 .date-box .month {
     font-size: 12px;
@@ -112,25 +128,37 @@
 
 /* Transaction Amount */
 .transaction-amount {
+    padding-right:16px;
     text-align: right;
 }
 
     .transaction-amount span {
         display: block;
-        font-size: 14px;
+        font-size: 16px;
         font-weight: bold;
     }
 
-.payment-method {
+.payment-method span{
+    font-weight:normal;
     font-size: 12px;
     color: #777;
 }
 
+/*.paymethod-paidcheck{
+    display:flex;
+    flex-direction:row;
+    gap: 2px;
+}*/
+
+
 /* Three Dots Button */
 .menu-btn {
+    position:absolute;
+    right:4px;
+    top:4px;
     background: none;
     border: none;
-    font-size: 20px;
+    font-size: 24px;
     cursor: pointer;
 }
 

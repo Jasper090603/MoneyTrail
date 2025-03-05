@@ -68,6 +68,7 @@ namespace MoneyTrail.Services
                 change.Date = expense.Date;
                 change.Amount = expense.Amount;
                 change.Description = expense.Description;
+                change.Paid = expense.Paid;
                 change.PaymentMethod = expense.PaymentMethod;
                 change.Category = expense.Category;
 

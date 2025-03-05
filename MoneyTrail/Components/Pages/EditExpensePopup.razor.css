@@ -28,8 +28,9 @@
 /* Heading */
 .popup h2 {
     text-align: center;
-    font-size: 18px;
-    font-weight: bold;
+    font-size: 22px;
+    font-weight: 750;
+    padding-bottom: 15px;
 }
 
 /* Button Row */
@@ -45,7 +46,7 @@
     border: none;
     font-size: 14px;
     border-radius: 20px;
-    font-weight: bold;
+    font-weight: normal;
     cursor: pointer;
     appearance: none;
     text-align: center;
@@ -66,8 +67,20 @@
 /* Amount Display */
 .amount {
     text-align: center;
-    font-size: 32px;
+}
+
+.amount-value {
+    text-align: center;
+    font-size: 38px;
     font-weight: bold;
+    margin-top: 10px;
+}
+
+.amount-currency {
+    text-align: center;
+    font-size: 28px;
+    font-weight: bold;
+    color: #9F9F9F;
     margin-top: 10px;
 }
 
@@ -77,71 +90,84 @@
     width: 90%;
     margin: 10px auto;
     border: none;
-    border-bottom: 2px solid #ccc;
-    font-size: 14px;
+    font-size: 16px;
+    font-weight: 800;
     text-align: center;
     padding: 5px;
+    padding-bottom: 20px;
     outline: none;
 }
 
-/* Keypad */
-.keypad {
+::placeholder {
+    color: #9F9F9F;
+}
+
+/* Grid Layout */
+.keypad-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr); /* 4 equal columns */
     gap: 10px;
-    margin-top: 10px;
+    width: 100%;
+    max-width: 350px; /* Adjust as needed */
+    margin: auto;
 }
 
-    /* Keypad Buttons */
-    .keypad button {
-        padding: 15px;
-        font-size: 20px;
-        border-radius: 10px;
-        border: none;
-        cursor: pointer;
-        background: #f1f1f1;
-    }
-
-        .keypad button:active {
-            background: #e0e0e0;
-        }
-
-
-.rupee {
-    background-color: #FDC4C5;
+/* Style all buttons and inputs */
+.keypad-button {
+    width: 100%;
+    aspect-ratio: 1/1; /* Makes buttons perfectly square */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    font-weight: bold;
+    border-radius: 15px;
+    border: none;
+    cursor: pointer;
+    background: #F0F0F0;
 }
+
 
 .delete {
     background-color: #FDC4C6;
 }
 
-.calendar {
-    background-color: #D1E1FF;
-    border-radius: 10px;
-    padding: 10px;
-    font-size: 16px;
-    text-align: center;
-    width: 100%;
-    -webkit-appearance: none;
-    -moz-appearance: none;
-    appearance: none;
-    position: relative;
-    border: none;
+
+.rupee {
+    background-color: #FDC4C6;
 }
 
-    .calendar::-webkit-calendar-picker-indicator {
-        position: absolute;
-        right: 10px; /* Adjust to move the icon */
-        top: 50%;
-        transform: translateY(-50%);
-        cursor: pointer;
-    }
 
 .submit {
     background-color: #1E1E1E;
     color: white;
-    font-weight: bold;
-    font-size: 24px;
+}
+
+
+.calendar {
+    background-color: #D1E1FF;
+    border-radius: 15px;
+    text-align: center;
+    font-size: 20px;
+    padding: 10px;
+    cursor: pointer;
+}
+
+    /* Hiding default input text to show only the calendar icon */
+    .calendar::-webkit-datetime-edit {
+        display: none;
+    }
+
+    .calendar::-webkit-calendar-picker-indicator {
+        width: 40px;
+        height: 40px;
+        cursor: pointer;
+    }
+
+/* For Adjusting icons */
+.keypad-button img {
+    width: 40px;
+    height: 40px;
 }
 
 
