@@ -49,35 +49,9 @@
                     <p class="description">@expense.Description</p>
                     <span>@expense.Date.ToString("h:mm tt")</span>
                 </div>
-                <span class="amount">- ₹@expense.Amount</span>
+                <span class="amount">₹@expense.Amount.ToString("#,##0.00")</span>
             </div>
         }
 
-        @* <div class="transaction-item income"> *@
-        @*     <div> *@
-        @*         <h4>Income</h4> *@
-        @*         <p>Lorem ipsum dolor sit amet...</p> *@
-        @*         <span>7:20 PM</span> *@
-        @*     </div> *@
-        @*     <span class="amount">+ ₹40,000</span> *@
-        @* </div> *@
-
-        @* <div class="transaction-item expense"> *@
-        @*     <div> *@
-        @*         <h4>Grocery</h4> *@
-        @*         <p>Lorem ipsum dolor sit amet...</p> *@
-        @*         <span>5:35 PM</span> *@
-        @*     </div> *@
-        @*     <span class="amount">- ₹550</span> *@
-        @* </div> *@
-
-        @* <div class="transaction-item expense"> *@
-        @*     <div> *@
-        @*         <h4>Transport</h4> *@
-        @*         <p>Lorem ipsum dolor sit amet...</p> *@
-        @*         <span>9:30 AM</span> *@
-        @*     </div> *@
-        @*     <span class="amount">- ₹200</span> *@
-        @* </div> *@
     </section>
 </div>

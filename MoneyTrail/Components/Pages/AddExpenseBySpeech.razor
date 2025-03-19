@@ -1,0 +1,35 @@
+﻿@page "/ExpenseBySpeech"
+
+<h3>Expense Tracker</h3>
+
+@* <input @bind="transcribedText" placeholder="Enter expense description" /> *@
+
+<div style="margin-top: 2rem;">
+    @if (!AudioService.IsRecording)
+    {
+        <button @onclick="StartRecording">Start Recording</button>
+    }
+    else
+    {
+        <button @onclick="StopRecording">Stop Recording</button>
+    }
+</div>
+
+
+<div style="margin-top: 2rem;">
+    <audio controls src="@AudioSource">
+        Your browser does not support the audio element.
+    </audio>
+</div>
+
+@if (!string.IsNullOrEmpty(transcribedText))
+{
+        <h4>Transcribed Text:</h4>
+        <pre>@transcribedText</pre>
+}
+
+
+<button @onclick="ProcessExpense">Process Expense</button>
+
+
+

@@ -41,5 +41,10 @@ namespace MoneyTrail.Components.Layout
         {
             NavigationManager.NavigateTo("/History");
         }
+
+        private void NavigateToAddBySpeech()
+        {
+            NavigationManager.NavigateTo("/ExpenseBySpeech");
+        }
     }
 }

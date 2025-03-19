@@ -102,18 +102,41 @@
 
 /* Grid Layout */
 .keypad-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr); /* 4 equal columns */
-    gap: 10px;
+    /*display: grid;
+    grid-template-columns: repeat(4, 1fr);*/ /* 4 equal columns */
+    /*gap: 1px;
     width: 100%;
-    max-width: 350px; /* Adjust as needed */
+    max-width: 350px;*/ /* Adjust as needed */
+    /*margin: auto;*/
+
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    width: 100%;
+    max-width: 350px; /* You can reduce or remove this if needed */
     margin: auto;
 }
 
 /* Style all buttons and inputs */
 .keypad-button {
+    /*width: 100%;
+    aspect-ratio: 1/1;*/ /* Makes buttons perfectly square */
+    /*display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    font-weight: bold;
+    border-radius: 15px;
+    border: none;
+    cursor: pointer;
+    background: #F0F0F0;*/
+    /* Remove or reduce aspect-ratio */
+    /* aspect-ratio: 1/1; */
+
     width: 100%;
-    aspect-ratio: 1/1; /* Makes buttons perfectly square */
+    /* Instead, give them a fixed height or let them adapt: */
+    height: 60px; /* Example fixed height */
+
     display: flex;
     align-items: center;
     justify-content: center;
@@ -127,6 +150,7 @@
 
 
 .delete {
+    width: 60px;
     background-color: #FDC4C6;
 }
 
@@ -137,12 +161,14 @@
 
 
 .submit {
+    width: 60px;
     background-color: #1E1E1E;
     color: white;
 }
 
 
 .calendar {
+    width: 60px;
     background-color: #D1E1FF;
     border-radius: 15px;
     text-align: center;
@@ -157,15 +183,15 @@
     }
 
     .calendar::-webkit-calendar-picker-indicator {
-        width: 40px;
-        height: 40px;
+        width: 20px;
+        height: 20px;
         cursor: pointer;
     }
 
 /* For Adjusting icons */
 .keypad-button img {
-    width: 40px;
-    height: 40px;
+    width: 32px;
+    height: 32px;
 }
 
 

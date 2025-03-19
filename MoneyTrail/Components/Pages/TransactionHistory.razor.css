@@ -6,6 +6,7 @@
 .transaction-container {
     padding: 8px;
     font-family: 'Poppins', sans-serif;
+    overflow-y: auto;
 }
 
 /* Title */
