@@ -1,0 +1,46 @@
+﻿
+<div class="popup-overlay @(IsPopupVisible ? "show" : "hidden")">
+    <div class="popup-container">
+        <div class="popup">
+            <button class="close-btn" @onclick="ClosePopup">✖</button>
+            <h3>AddExpensePopupBySpeech</h3>
+            @* <p>@ExpenseToAdd.Id</p> *@
+            <div class="buttons">
+                <select class="styled-select cash" value="@ExpenseToAdd.PaymentMethod.Id.ToString()" @onchange="@(e => OnSelectPaymentMethod(Convert.ToInt16(e.Value)))">
+                    @foreach (var paymentMethod in PaymentMethods)
+                    {
+                            <option value="@paymentMethod.Id.ToString()">@paymentMethod.Name</option>
+                    }
+                </select>
+
+                <select class="styled-select category" value="@ExpenseToAdd.Category.Id.ToString()" @onchange="@(e => OnSelectCategory(Convert.ToInt16(e.Value)))">
+                    @foreach (var category in Categories)
+                    {
+                            <option value="@category.Id.ToString()">@category.Name</option>
+                    }
+                </select>
+
+                <select class="styled-select paid" @bind="PaidString">
+                    <option value="true">Paid</option>
+                    <option value="false">Pending</option>
+                </select>
+
+            <h1 class="amount">₹ @ExpenseToAdd.Amount</h1>
+            <input type="text" class="comment-input" placeholder="Add comment..." @bind="ExpenseToAdd.Description" />
+
+            <div class="keypad">
+                 <button @onclick="() => AppendValue('1')">1</button> <button @onclick="() => AppendValue('2')">2</button> <button @onclick="() => AppendValue('3')">3</button>
+                 <button @onclick="() => AppendValue('4')">4</button> <button @onclick="() => AppendValue('5')">5</button> <button @onclick="() => AppendValue('6')">6</button>
+                 <button @onclick="() => AppendValue('7')">7</button> <button @onclick="() => AppendValue('8')">8</button> <button @onclick="() => AppendValue('9')">9</button>
+                 <button class="rupee" style="background-color:#FDC4C5;" @onclick="() => AppendValue('₹')">₹</button>
+                 <button @onclick="() => AppendValue('0')">0</button> <button @onclick="() => AppendValue('.')">.</button>
+                 <button class="delete" style="background-color:#FDC4C6;" @onclick="DeleteValue">⌫</button>
+                 <input class="calendar" type="date" @bind="ExpenseToAdd.Date" />
+                 <button class="submit" style="background-color:#1E1E1E; color: white; font-weight: bold; font-size: 24px;" @onclick="Create">
+                     ✔
+                 </button>
+             </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -10,6 +10,9 @@ namespace MoneyTrail.Components.Pages
 {
     public partial class AddExpenseBySpeech
     {
+        /// <summary>
+        /// Services Injected
+        /// </summary>
         [Inject]
         ExpenseExtractorService ExpenseExtractorService { get; set; }
 
@@ -18,16 +21,16 @@ namespace MoneyTrail.Components.Pages
 
         [Inject]
         ExpenseService ExpenseService { get; set; }
+        ///Ends Here
 
-        // Local variables
-        private Stream recordedAudioStream;
-        private string AudioSource { get; set; }
 
-        private byte[] AudioBytes;
+        
+        
+        /// <summary>
+        /// Processing Expense Logic to Extract expense
+        /// </summary>
         private string transcribedText;
         private Expense ExtractedExpense;
-
-
 
         private async Task ProcessExpense()
         {
@@ -40,40 +43,43 @@ namespace MoneyTrail.Components.Pages
 
             ExtractedExpense = await ExpenseExtractorService.ExtractExpenseDetailsAsync(transcribedText);
 
+            OpenAddPopup();
+
             StateHasChanged();
 
-            string errorText = ExpenseService.Create(ExtractedExpense);
-
-            string Result;
-
-
-            if (String.IsNullOrWhiteSpace(errorText))
-            {
-                Result = "Expense Added Successfully!";
-                ShowAlert(Result);
-            }
-            else
-            {
-                Result = errorText;
-                ShowAlert(Result);
-            }
-
         }
+        ///Ends here
 
 
+        ///<summary>
+        ///Opening AddExpensePopupBySpeech window
+        /// </summary>
+        //Local Variables 
+        private bool IsAddPopupVisible { get; set; } = false;
 
-        private async Task ShowAlert(string Result)
+        private void OpenAddPopup()
         {
-            await Application.Current.MainPage.DisplayAlert("Alert", Result, "OK");
+            IsAddPopupVisible = true;
         }
 
+        private void CloseAddPopup()
+        {
+            IsAddPopupVisible = false;
 
+        }
 
 
 
         /// <summary>
-        /// Starts recording
+        /// Starts Stop recording Logic
         /// </summary>
+
+
+        // Local variables
+        private Stream recordedAudioStream;
+        private string AudioSource { get; set; }
+        private byte[] AudioBytes;
+
         public async void StartRecording()
         {
             if (await Permissions.RequestAsync<Permissions.Microphone>() != PermissionStatus.Granted)
@@ -87,13 +93,6 @@ namespace MoneyTrail.Components.Pages
         }
 
 
-
-
-
-
-        /// <summary>
-        /// Stop recording
-        /// </summary>
         public async void StopRecording()
         {
             recordedAudioStream = await AudioService.StopRecordingAsync();
@@ -110,8 +109,29 @@ namespace MoneyTrail.Components.Pages
 
             StateHasChanged();
         }
-        //Ends Here
+        ///Ends Here
 
 
+        
+
+
+        /// <summary>
+        /// Popup Logic
+        /// </summary>
+        public bool IsPopupVisible { get; set; } = false;
+
+        public void ShowPopup()
+        {
+            IsPopupVisible = true;
+        }
+
+        private void ClosePopup()
+        {
+            IsPopupVisible = false;
+            OnClose.InvokeAsync();
+        }
+
+        [Parameter] public EventCallback OnClose { get; set; }
+        ///Ends Here
     }
 }

@@ -17,7 +17,7 @@ namespace ExpenseExtraction
         private readonly HttpClient _httpClient;
         private const string API_URL = "https://api-inference.huggingface.co/models/facebook/bart-large-mnli";
         private const string SPEECH2TEXT_API_URL = "https://api-inference.huggingface.co/models/openai/whisper-large-v3-turbo";
-        private const string API_KEY = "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"; 
+        private const string API_KEY = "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"; 
 
         // Mapping dictionaries for categories and payment methods
         private readonly Dictionary<string, int> CATEGORY_MAPPING = new()

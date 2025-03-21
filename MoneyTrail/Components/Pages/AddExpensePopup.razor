@@ -29,29 +29,41 @@
             <div class="amount"><span class="amount-currency">₹</span><span class="amount-value"> @Amount</span></div>
             <input type="text" class="comment-input" placeholder="Add comment..." @bind="NewExpense.Description" />
 
-            <div class="keypad-grid">
-                <button class="keypad-button" @onclick="() => AppendValue('1')">1</button>
-                <button class="keypad-button" @onclick="() => AppendValue('2')">2</button>
-                <button class="keypad-button" @onclick="() => AppendValue('3')">3</button>
-                <button class="keypad-button delete" @onclick="() => DeleteValue()">
-                    <img src="/icons/delete.svg" alt="Delete" />
+            @* <div class="keypad-grid"> *@
+            @*     <button class="keypad-button" @onclick="() => AppendValue('1')">1</button> *@
+            @*     <button class="keypad-button" @onclick="() => AppendValue('2')">2</button> *@
+            @*     <button class="keypad-button" @onclick="() => AppendValue('3')">3</button> *@
+            @*     <button class="keypad-button delete" @onclick="() => DeleteValue()"> *@
+            @*         <img src="/icons/delete.svg" alt="Delete" /> *@
+            @*     </button> *@
+
+            @*     <button class="keypad-button" @onclick="() => AppendValue('4')">4</button> *@
+            @*     <button class="keypad-button" @onclick="() => AppendValue('5')">5</button> *@
+            @*     <button class="keypad-button" @onclick="() => AppendValue('6')">6</button> *@
+            @*     <input type="date" class="keypad-button calendar" @bind="NewExpense.Date" /> *@
+
+            @*     <button class="keypad-button" @onclick="() => AppendValue('7')">7</button> *@
+            @*     <button class="keypad-button" @onclick="() => AppendValue('8')">8</button> *@
+            @*     <button class="keypad-button" @onclick="() => AppendValue('9')">9</button> *@
+            @*     <button class="keypad-button submit" @onclick="Create"> *@
+            @*         <img src="/icons/submit.svg" alt="Submit" /> *@
+            @*     </button> *@
+
+            @*     <button class="keypad-button rupee" @onclick="() => AppendValue('₹')">₹</button> *@
+            @*     <button class="keypad-button" @onclick="() => AppendValue('0')">0</button> *@
+            @*     <button class="keypad-button" @onclick="() => AppendValue('.')">.</button> *@
+            @* </div> *@
+
+
+            <div class="keypad">
+                <button @onclick="() => AppendValue('1')">1</button> <button @onclick="() => AppendValue('2')">2</button> <button @onclick="() => AppendValue('3')">3</button>
+                <button @onclick="() => AppendValue('4')">4</button> <button @onclick="() => AppendValue('5')">5</button> <button @onclick="() => AppendValue('6')">6</button>
+                <button @onclick="() => AppendValue('7')">7</button> <button @onclick="() => AppendValue('8')">8</button> <button @onclick="() => AppendValue('9')">9</button>
+                <button class="rupee" style="background-color:#FDC4C5;">₹</button> <button @onclick="() => AppendValue('0')">0</button> <button @onclick="() => AppendValue('.')">.</button>
+                <button class="delete" style="background-color:#FDC4C6;" @onclick="() => DeleteValue()">⌫</button> <input class="calendar" type="date" @bind="NewExpense.Date" />
+                <button class="submit" style="background-color:#1E1E1E; color: white; font-weight: bold; font-size: 24px;" @onclick="Create">
+                    ✔
                 </button>
-
-                <button class="keypad-button" @onclick="() => AppendValue('4')">4</button>
-                <button class="keypad-button" @onclick="() => AppendValue('5')">5</button>
-                <button class="keypad-button" @onclick="() => AppendValue('6')">6</button>
-                <input type="date" class="keypad-button calendar" @bind="NewExpense.Date" />
-
-                <button class="keypad-button" @onclick="() => AppendValue('7')">7</button>
-                <button class="keypad-button" @onclick="() => AppendValue('8')">8</button>
-                <button class="keypad-button" @onclick="() => AppendValue('9')">9</button>
-                <button class="keypad-button submit" @onclick="Create">
-                    <img src="/icons/submit.svg" alt="Submit" />
-                </button>
-
-                <button class="keypad-button rupee" @onclick="() => AppendValue('₹')">₹</button>
-                <button class="keypad-button" @onclick="() => AppendValue('0')">0</button>
-                <button class="keypad-button" @onclick="() => AppendValue('.')">.</button>
             </div>
 
         </div>

@@ -7,7 +7,7 @@
     </div>
 
     <main>
-          @Body
+        @Body
         <div class="footer">
             <i class="bi bi-house-door-fill" @onclick="NavigateToHome"></i>
             <i class="bi bi-bar-chart-fill"></i>
@@ -21,8 +21,8 @@
                 }
                 else
                 {
-                    <i class="bi bi-mic-fill" @onclick="NavigateToAddBySpeech"></i>
-                        <i class="bi bi-file-earmark-text-fill" @onclick="ShowPopup"></i>
+                    <i class="bi bi-mic-fill" @onclick="AddExpenseBySpeechShowPopup"></i>
+                    <i class="bi bi-file-earmark-text-fill" @onclick="AddExpenseShowPopup"></i>
                     <i class="bi bi-border"></i>
                 }
             </div>
@@ -31,8 +31,14 @@
         </div>
     </main>
 </div>
-@if (IsPopupVisible)
+@if (AddExpenseBySpeechIsPopupVisible)
 {
-    <AddExpensePopup OnClose="ClosePopup" />
+    <AddExpenseBySpeech OnClose="AddExpenseBySpeechClosePopup" />
 }
+
+@if (AddExpenseIsPopupVisible)
+{
+    <AddExpensePopup OnClose="AddExpenseClosePopup" />
+}
+
 

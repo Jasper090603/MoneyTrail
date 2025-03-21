@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
+using MoneyTrail.Components.Pages;
 
 namespace MoneyTrail.Components.Layout
 {
@@ -20,16 +21,32 @@ namespace MoneyTrail.Components.Layout
         }
 
 
-        private bool IsPopupVisible = false;
+        
 
-        private void ShowPopup()
+        private bool AddExpenseBySpeechIsPopupVisible;
+
+        private void AddExpenseBySpeechShowPopup()
         {
-            IsPopupVisible = true;
+            AddExpenseBySpeechIsPopupVisible = true;
         }
 
-        private void ClosePopup()
+        private void AddExpenseBySpeechClosePopup()
         {
-            IsPopupVisible = false;
+            AddExpenseBySpeechIsPopupVisible = false;
+        }
+
+
+
+        private bool AddExpenseIsPopupVisible = false;
+
+        private void AddExpenseShowPopup()
+        {
+            AddExpenseIsPopupVisible = true;
+        }
+
+        private void AddExpenseClosePopup()
+        {
+            AddExpenseIsPopupVisible = false;
         }
 
         private void NavigateToHome()
