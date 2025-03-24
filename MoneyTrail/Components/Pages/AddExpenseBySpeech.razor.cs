@@ -32,6 +32,9 @@ namespace MoneyTrail.Components.Pages
         private string transcribedText;
         private Expense ExtractedExpense;
 
+        private bool IsRecording = false;
+        private bool IsLoading = false;
+
         private async Task ProcessExpense()
         {
             if (AudioBytes == null || AudioBytes.Length == 0)
@@ -40,8 +43,13 @@ namespace MoneyTrail.Components.Pages
                 StateHasChanged();
                 return;
             }
+            IsLoading = true;     // Show loading spinner (processing speech)
+            StateHasChanged();
 
             ExtractedExpense = await ExpenseExtractorService.ExtractExpenseDetailsAsync(transcribedText);
+            IsLoading = false;  // Hide loading spinner
+            StateHasChanged();
+
 
             OpenAddPopup();
 
@@ -80,6 +88,8 @@ namespace MoneyTrail.Components.Pages
         private string AudioSource { get; set; }
         private byte[] AudioBytes;
 
+       
+
         public async Task StartRecording()
         {
             var permissionStatus = await Permissions.RequestAsync<Permissions.Microphone>();
@@ -88,13 +98,26 @@ namespace MoneyTrail.Components.Pages
                 return; // Exit if permission is denied
             }
 
+            // Simulate recording for a few seconds
+            //await Task.Delay(3000);  // Replace with actual speech recording logic
+
+            IsRecording = true;   // Start the pulsating ring animation
+            StateHasChanged();
+
             await AudioService.StartRecordingAsync();
+
         }
 
 
         public async Task StopRecording()
         {
             recordedAudioStream = await AudioService.StopRecordingAsync();
+
+            IsRecording = false;  // Stop the pulsating animation
+
+            StateHasChanged();
+
+
 
             if (recordedAudioStream == null || recordedAudioStream.Length == 0)
             {
@@ -141,22 +164,22 @@ namespace MoneyTrail.Components.Pages
 
 
 
+        //private async Task StartListening()
+        //{
+        //    IsLoading = false;    // Ensure loading is hidden while recording
+        //    StateHasChanged();
 
-        private bool IsLoading = false;
+            
+        //    IsLoading = true;     // Show loading spinner (processing speech)
+        //    StateHasChanged();
 
-        private async Task StartListening()
-        {
-            IsLoading = true;  // Show loading spinner
-            StateHasChanged();
+        //    // Simulate processing delay (Replace with actual speech API processing)
+        //    await Task.Delay(2000);
 
-            // Simulate speech recognition processing delay
-            await Task.Delay(3000);  // Replace with actual speech-to-text processing
+        //    // Example transcribed text (Replace with actual result)
+        //    //ExpenseToAdd.Description = "Rupees 300 spent on food";
 
-            // Example transcribed text (replace this with actual speech API result)
-     
-
-            IsLoading = false;  // Hide loading spinner
-            StateHasChanged();
-        }
+            
+        //}
     }
 }

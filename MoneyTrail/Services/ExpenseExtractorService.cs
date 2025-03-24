@@ -27,7 +27,8 @@ namespace ExpenseExtraction
             {"Travel", 3},
             {"Shopping", 4},
             {"Bills", 5},
-            {"Education", 6}
+            {"Education", 6},
+            {"Groceries", 7}
         };
 
         private readonly Dictionary<string, int> PAYMENT_METHOD_MAPPING = new()

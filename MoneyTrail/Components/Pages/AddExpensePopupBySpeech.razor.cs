@@ -1,6 +1,7 @@
 ﻿using MoneyTrail.Services;
 using MoneyTrail.Models;
 using Microsoft.AspNetCore.Components;
+using System.Xml.Linq;
 
 
 namespace MoneyTrail.Components.Pages
@@ -53,22 +54,37 @@ namespace MoneyTrail.Components.Pages
             new()
             {
                 Id=1,
-                Name="Education"
+                Name="Entertainment"
             },
               new()
             {
                 Id=2,
-                Name="Transport"
-            },
-                new()
-            {
-                Id=3,
                 Name="Food"
             },
                 new()
             {
+                Id=3,
+                Name="Travel"
+            },
+                new()
+            {
                 Id=4,
-                Name="Entertainment"
+                Name="Shopping"
+            },
+                new()
+            {
+                Id=5,
+                Name="Bills"
+            },
+                new()
+            {
+                Id=6,
+                Name="Education"
+            },
+                new()
+            {
+                Id=7,
+                Name="Groceries"
             }
         };
 

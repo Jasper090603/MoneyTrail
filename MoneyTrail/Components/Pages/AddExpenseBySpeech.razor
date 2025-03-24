@@ -8,19 +8,21 @@
 
             <!-- Mic Button -->
             <div class="mic-container">
-                <button class="mic-button"
+                <button class="mic-button @(IsRecording ? "recording" : "")"
                         onmousedown="@StartRecording"
                         onmouseup="@StopRecording"
                         ontouchstart="@StartRecording"
                         ontouchend="@StopRecording">
                     <i class="bi bi-mic-fill"></i>
                 </button>
-
             </div>
+
+            <!-- Loading Spinner (Appears when processing the transcribed text) -->
             @if (IsLoading)
             {
                 <div class="loading-spinner"></div>
             }
+
 
             <!-- Display Transcribed Text -->
             @if (!string.IsNullOrEmpty(transcribedText))
