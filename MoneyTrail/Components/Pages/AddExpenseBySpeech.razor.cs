@@ -80,31 +80,35 @@ namespace MoneyTrail.Components.Pages
         private string AudioSource { get; set; }
         private byte[] AudioBytes;
 
-        public async void StartRecording()
+        public async Task StartRecording()
         {
-            if (await Permissions.RequestAsync<Permissions.Microphone>() != PermissionStatus.Granted)
+            var permissionStatus = await Permissions.RequestAsync<Permissions.Microphone>();
+            if (permissionStatus != PermissionStatus.Granted)
             {
-                ;
+                return; // Exit if permission is denied
             }
-            else
-            {
-                await AudioService.StartRecordingAsync();
-            }
+
+            await AudioService.StartRecordingAsync();
         }
 
 
-        public async void StopRecording()
+        public async Task StopRecording()
         {
             recordedAudioStream = await AudioService.StopRecordingAsync();
 
+            if (recordedAudioStream == null || recordedAudioStream.Length == 0)
+            {
+                transcribedText = "Recording failed. Please try again.";
+                StateHasChanged();
+                return;
+            }
+
             AudioBytes = new byte[recordedAudioStream.Length];
-
             await recordedAudioStream.ReadAsync(AudioBytes, 0, (int)recordedAudioStream.Length);
-            var base64String = Convert.ToBase64String(AudioBytes);
 
-            AudioSource = $"data:audio/mpeg;base64,{base64String}";
+            AudioSource = $"data:audio/mpeg;base64,{Convert.ToBase64String(AudioBytes)}";
 
-            // Converting audio to text
+            // Convert audio to text
             transcribedText = await ExpenseExtractorService.ConvertAudioToTextAsync(AudioBytes);
 
             StateHasChanged();
@@ -112,7 +116,7 @@ namespace MoneyTrail.Components.Pages
         ///Ends Here
 
 
-        
+
 
 
         /// <summary>
@@ -133,5 +137,26 @@ namespace MoneyTrail.Components.Pages
 
         [Parameter] public EventCallback OnClose { get; set; }
         ///Ends Here
+        ///
+
+
+
+
+        private bool IsLoading = false;
+
+        private async Task StartListening()
+        {
+            IsLoading = true;  // Show loading spinner
+            StateHasChanged();
+
+            // Simulate speech recognition processing delay
+            await Task.Delay(3000);  // Replace with actual speech-to-text processing
+
+            // Example transcribed text (replace this with actual speech API result)
+     
+
+            IsLoading = false;  // Hide loading spinner
+            StateHasChanged();
+        }
     }
 }

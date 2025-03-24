@@ -21,8 +21,12 @@
     background: white;
     box-shadow: 0px -2px 10px rgba(0, 0, 0, 0.2);
     border-radius: 20px 20px 0 0;
-    padding: 20px;
+    padding: 30px 20px;
     transition: transform 0.3s ease-in-out;
+    min-height: 56vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
 
 /* Heading */
@@ -47,3 +51,77 @@
     .close-btn:hover {
         color: red;
     }
+
+.mic-container {
+    display: flex;
+    justify-content: center;
+    margin-top: 1.5rem;
+}
+
+.mic-button {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(to bottom, #a4508b, #5f0a87);
+    color: white;
+    font-size: 24px;
+    border: none;
+    outline: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+    transition: background 0.2s ease-in-out;
+}
+
+    .mic-button:active {
+        background-color: darkred;
+    }
+
+.process-button {
+    background-color: #4CAF50;
+    color: white;
+    font-size: 16px;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 0.2s ease-in-out;
+    margin-top: 2rem;
+    width: 100%; /* Make it take full width */
+    max-width: 250px; /* Prevent it from stretching too much */
+    text-align: center; /* Ensure text is centered */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+    .process-button:hover {
+        background-color: #45a049;
+    }
+
+.txt{
+    padding-top: 1rem;
+}
+.loading-spinner {
+    width: 25px;
+    height: 25px;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    border-top: 3px solid #3498db;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    display: inline-block;
+    margin-left: 10px;
+    vertical-align: middle;
+}
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}

@@ -4,36 +4,34 @@
     <div class="popup-container">
         <div class="popup">
             <button class="close-btn" @onclick="ClosePopup">✖</button>
-            <h3>Expense Tracker</h3>
+            <h3>Tap and Hold to Record</h3>
 
-            @* <input @bind="transcribedText" placeholder="Enter expense description" /> *@
+            <!-- Mic Button -->
+            <div class="mic-container">
+                <button class="mic-button"
+                        onmousedown="@StartRecording"
+                        onmouseup="@StopRecording"
+                        ontouchstart="@StartRecording"
+                        ontouchend="@StopRecording">
+                    <i class="bi bi-mic-fill"></i>
+                </button>
 
-            <div style="margin-top: 2rem;">
-            @if (!AudioService.IsRecording)
-            {
-                <button @onclick="StartRecording">Start Recording</button>
-            }
-            else
-            {
-                <button @onclick="StopRecording">Stop Recording</button>
-            }
             </div>
+            @if (IsLoading)
+            {
+                <div class="loading-spinner"></div>
+            }
 
-            <div style="margin-top: 2rem;">
-                <audio controls src="@AudioSource">
-                    Your browser does not support the audio element.
-                </audio>
-            </div>
-
+            <!-- Display Transcribed Text -->
             @if (!string.IsNullOrEmpty(transcribedText))
-            {
-                <h4>Transcribed Text:</h4>
-                <pre>@transcribedText</pre>
+            {   <div class="txt">
+                    <h4>Transcribed Text:</h4>
+                    <pre>@transcribedText</pre>
+                </div>
             }
 
-
-            <button @onclick="ProcessExpense">Process Expense</button>
-            @* <p>@ExtractedExpense.Id</p> *@
+            <!-- Process Expense Button -->
+            <button class="process-button" @onclick="ProcessExpense">Process Expense</button>
         </div>
     </div>
 </div>
