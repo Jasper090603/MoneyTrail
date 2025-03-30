@@ -23,7 +23,7 @@
                 {
                     <i class="bi bi-mic-fill" @onclick="AddExpenseBySpeechShowPopup"></i>
                     <i class="bi bi-file-earmark-text-fill" @onclick="AddExpenseShowPopup"></i>
-                    <i class="bi bi-border"></i>
+                    <i class="bi bi-border" @onclick="AddExpenseByScanShowPopup"></i>
                 }
             </div>
             <i class="bi bi-file-earmark-text-fill" @onclick="NavigateToHistory"></i>
@@ -40,5 +40,11 @@
 {
     <AddExpensePopup OnClose="AddExpenseClosePopup" />
 }
+
+@if (AddExpenseByScanIsVisible)
+{
+    <AddExpenseByScan OnClose="AddExpenseByScanClosePopup" />   
+}
+
 
 

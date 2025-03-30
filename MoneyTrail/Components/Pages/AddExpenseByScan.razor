@@ -1,0 +1,26 @@
+﻿
+<div class="popup-overlay @(IsPopupVisible ? "show" : "hidden")">
+    <div class="popup-container">
+        <div class="popup">
+            <button class="close-btn" @onclick="ClosePopup">✖</button>
+
+            <h2>AddExpenseByScan</h2>
+
+
+            <h3>Upload Document</h3>
+
+            <InputFile OnChange="UploadFile" />
+            <p>@statusMessage</p>
+
+            <button @onclick="ListFiles">List Saved Files</button>
+
+            <ul>
+                @foreach (var file in savedFiles)
+                {
+                    <li>@file</li>
+                }
+            </ul>
+
+        </div>
+    </div>
+</div>

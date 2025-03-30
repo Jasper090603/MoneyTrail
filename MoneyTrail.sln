@@ -16,6 +16,7 @@ Global
 		{413349C9-12F7-4928-BDCE-181E004E0735}.Debug|Any CPU.Deploy.0 = Debug|Any CPU
 		{413349C9-12F7-4928-BDCE-181E004E0735}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{413349C9-12F7-4928-BDCE-181E004E0735}.Release|Any CPU.Build.0 = Release|Any CPU
+		{413349C9-12F7-4928-BDCE-181E004E0735}.Release|Any CPU.Deploy.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

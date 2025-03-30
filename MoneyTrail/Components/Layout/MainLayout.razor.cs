@@ -49,6 +49,23 @@ namespace MoneyTrail.Components.Layout
             AddExpenseIsPopupVisible = false;
         }
 
+
+
+        private bool AddExpenseByScanIsVisible = false;
+
+        private void AddExpenseByScanShowPopup()
+        {
+            AddExpenseByScanIsVisible = true;
+        }
+
+        private void AddExpenseByScanClosePopup()
+        {
+            AddExpenseByScanIsVisible = false;
+        }
+
+
+
+
         private void NavigateToHome()
         {
             NavigationManager.NavigateTo("/");
