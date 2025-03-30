@@ -6,7 +6,8 @@ using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using MoneyTrail.Models;
-using System.Threading.Tasks;
+using Microsoft.Recognizers.Text;
+using Microsoft.Recognizers.Text.DateTime;
 
 
 namespace ExpenseExtraction
@@ -17,7 +18,8 @@ namespace ExpenseExtraction
         private readonly HttpClient _httpClient;
         private const string API_URL = "https://api-inference.huggingface.co/models/facebook/bart-large-mnli";
         private const string SPEECH2TEXT_API_URL = "https://api-inference.huggingface.co/models/openai/whisper-large-v3-turbo";
-        private const string API_KEY = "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"; 
+        private const string API_KEY = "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";
+        private string ExceptionString;
 
         // Mapping dictionaries for categories and payment methods
         private readonly Dictionary<string, int> CATEGORY_MAPPING = new()
@@ -39,7 +41,6 @@ namespace ExpenseExtraction
         };
 
 
-
         public ExpenseExtractorService(HttpClient httpClient)
         {
             _httpClient = httpClient;
@@ -52,21 +53,31 @@ namespace ExpenseExtraction
         // Helper method that sends a POST request to the Hugging Face API for zero-shot classification.
         private async Task<string> GetClassificationAsync(string text, IEnumerable<string> candidateLabels)
         {
-            var requestBody = new
+            try
             {
-                inputs = text,
-                parameters = new { candidate_labels = candidateLabels }
-            };
+                var requestBody = new
+                {
+                    inputs = text,
+                    parameters = new { candidate_labels = candidateLabels }
+                };
 
-            var requestJson = JsonSerializer.Serialize(requestBody);
-            var content = new StringContent(requestJson, Encoding.UTF8, "application/json");
-            var response = await _httpClient.PostAsync(API_URL, content);
-            response.EnsureSuccessStatusCode();
-            var responseJson = await response.Content.ReadAsStringAsync();
+                var requestJson = JsonSerializer.Serialize(requestBody);
+                var content = new StringContent(requestJson, Encoding.UTF8, "application/json");
+                var response = await _httpClient.PostAsync(API_URL, content);
+                response.EnsureSuccessStatusCode();
+                var responseJson = await response.Content.ReadAsStringAsync();
 
-            using var doc = JsonDocument.Parse(responseJson);
-            // Return the top label from the "labels" array
-            return doc.RootElement.GetProperty("labels")[0].GetString();
+                using var doc = JsonDocument.Parse(responseJson);
+                // Return the top label from the "labels" array
+                return doc.RootElement.GetProperty("labels")[0].GetString();
+            }
+            catch (Exception ex)
+            {
+                ExceptionString = "Could not connect with the server Please try again later!";
+                await Application.Current.MainPage.DisplayAlert("Alert", ExceptionString, "OK");
+                return null;
+            }
+           
         }
 
 
@@ -74,17 +85,61 @@ namespace ExpenseExtraction
         // Converts audio (provided as a byte array) to text using Hugging Face Speech-to-Text API.
         public async Task<string> ConvertAudioToTextAsync(byte[] audioData)
         {
-            var content = new ByteArrayContent(audioData);
-            // Set the appropriate content type (adjust if your audio format differs)
-            content.Headers.ContentType = new MediaTypeHeaderValue("audio/wav");
+            try
+            {
+                var content = new ByteArrayContent(audioData);
+                // Set the appropriate content type (adjust if your audio format differs)
+                content.Headers.ContentType = new MediaTypeHeaderValue("audio/wav");
 
-            var response = await _httpClient.PostAsync(SPEECH2TEXT_API_URL, content);
-            response.EnsureSuccessStatusCode();
-            var responseJson = await response.Content.ReadAsStringAsync();
+                var response = await _httpClient.PostAsync(SPEECH2TEXT_API_URL, content);
+                response.EnsureSuccessStatusCode();
+                var responseJson = await response.Content.ReadAsStringAsync();
 
-            using var doc = JsonDocument.Parse(responseJson);
-            // Assumes that the response JSON contains a "text" property with the transcription.
-            return doc.RootElement.GetProperty("text").GetString();
+                using var doc = JsonDocument.Parse(responseJson);
+                // Assumes that the response JSON contains a "text" property with the transcription.
+                return doc.RootElement.GetProperty("text").GetString();
+            }
+            catch
+            {
+                ExceptionString = "Could not convert Audio to Text Please try again later!";
+                await Application.Current.MainPage.DisplayAlert("Alert", ExceptionString, "OK");
+                return null;
+            }
+        }
+
+
+
+        private async Task<DateTime> ExtractDateFromTextAsync(string text)
+        {
+            try
+            {
+                // Use Microsoft Recognizers Text to extract date/time entities.
+                var results = DateTimeRecognizer.RecognizeDateTime(text, Culture.English);
+                if (results.Count > 0)
+                {
+                    var resolution = results[0].Resolution;
+                    if (resolution != null && resolution.TryGetValue("values", out object valuesObj))
+                    {
+                        // The recognizer returns a list of resolution dictionaries.
+                        if (valuesObj is IList<Dictionary<string, string>> values && values.Count > 0)
+                        {
+                            string valueStr = values[0]["value"];
+                            if (DateTime.TryParse(valueStr, out DateTime recognizedDate))
+                            {
+                                return recognizedDate;
+                            }
+                        }
+                    }
+                }
+            }
+            catch
+            {
+                ExceptionString = "Could not analyze the Date, Please enter Manually!";
+                await Application.Current.MainPage.DisplayAlert("Alert", ExceptionString, "OK");
+                // If no date is recognized, default to the current date and time.
+                return DateTime.Now;
+            }
+            return DateTime.Now;
         }
 
 
@@ -92,62 +147,73 @@ namespace ExpenseExtraction
         // Extracts expense details from transcribed text using zero-shot classification.
         public async Task<Expense> ExtractExpenseDetailsAsync(string text)
         {
-
-            // Create the initial expense with default values
-            var expense = new Expense
+            try
             {
-                // From Transaction base class
-                Id = Guid.NewGuid(),
-                Date = DateTime.UtcNow,
-                Amount = 0m,
-                Description = text,
-                PaymentMethod = new PaymentMethod { Id = 1, Name = "Cash" },
+                // Create the initial expense with default values
+                var expense = new Expense
+                {
+                    // From Transaction base class
+                    Id = Guid.NewGuid(),
+                    Date = DateTime.Now,
+                    Amount = 0m,
+                    Description = text,
+                    PaymentMethod = new PaymentMethod { Id = 1, Name = "Cash" },
 
-                // Expense-specific properties
-                Category = new Category { Id = 0, Name = "" },
-                Paid = true
-            };
+                    // Expense-specific properties
+                    Category = new Category { Id = 0, Name = "" },
+                    Paid = true
+                };
 
-            // 1. Extract Category using zero-shot classification
-            string bestCategory = await GetClassificationAsync(text, CATEGORY_MAPPING.Keys);
-            expense.Category.Id = CATEGORY_MAPPING[bestCategory];
-            expense.Category.Name = bestCategory;
+                // 1. Extract Category using zero-shot classification
+                string bestCategory = await GetClassificationAsync(text, CATEGORY_MAPPING.Keys);
+                expense.Category.Id = CATEGORY_MAPPING[bestCategory];
+                expense.Category.Name = bestCategory;
 
 
-            // 2. Extract Payment Method using zero-shot classification
-            bool mentionsUPI = text.Contains("upi", StringComparison.OrdinalIgnoreCase);
-            bool mentionsCard = text.Contains("card", StringComparison.OrdinalIgnoreCase);
+                // 2. Extract Payment Method using zero-shot classification
+                bool mentionsUPI = text.Contains("upi", StringComparison.OrdinalIgnoreCase);
+                bool mentionsCard = text.Contains("card", StringComparison.OrdinalIgnoreCase);
 
-            string bestPaymentMethod;
+                string bestPaymentMethod;
 
-            if (!mentionsUPI && !mentionsCard)
-            {
-                // Don’t call zero-shot; default to Cash
-                bestPaymentMethod = "Cash";
+                if (!mentionsUPI && !mentionsCard)
+                {
+                    // Don’t call zero-shot; default to Cash
+                    bestPaymentMethod = "Cash";
+                }
+                else
+                {
+                    bestPaymentMethod = await GetClassificationAsync(text, PAYMENT_METHOD_MAPPING.Keys);
+                }
+                expense.PaymentMethod.Id = PAYMENT_METHOD_MAPPING[bestPaymentMethod];
+                expense.PaymentMethod.Name = bestPaymentMethod;
+
+                // 3. Extract Amount using regex (looks for number with optional decimal places)
+                Match amountMatch = Regex.Match(ConvertSpelledAmountToStructured(text), @"^[0-9]{1,3}(,[0-9]{2})*(,[0-9]{3})?$");
+                if (amountMatch.Success)
+                {
+                    expense.Amount = decimal.Parse(amountMatch.Value);
+                }
+
+                // 4. Determine Payment Status using zero-shot classification
+                string bestStatus = await GetClassificationAsync(text, new[] { "Paid", "Pending" });
+                // If "Pending" is the best label, mark it as not paid
+                expense.Paid = !bestStatus.Equals("Pending", StringComparison.OrdinalIgnoreCase);
+
+                // 5. Determine Date using Microsoft DateTime Recognizer 
+                expense.Date = await ExtractDateFromTextAsync(text);
+
+
+                // 6. Return expense
+                return expense;
             }
-            else
+            catch
             {
-                bestPaymentMethod = await GetClassificationAsync(text, PAYMENT_METHOD_MAPPING.Keys);
+                ExceptionString = "Could not create expense, Please try again later!";
+                await Application.Current.MainPage.DisplayAlert("Alert", ExceptionString, "OK");
+                return null;
             }
-            expense.PaymentMethod.Id = PAYMENT_METHOD_MAPPING[bestPaymentMethod];
-            expense.PaymentMethod.Name = bestPaymentMethod;
-
-            // 3. Extract Amount using regex (looks for number with optional decimal places)
-            Match amountMatch = Regex.Match(ConvertSpelledAmountToStructured(text), @"^[0-9]{1,3}(,[0-9]{2})*(,[0-9]{3})?$");
-            if (amountMatch.Success)
-            {
-                expense.Amount = decimal.Parse(amountMatch.Value);
-            }
-
-            // 4. Determine Payment Status using zero-shot classification
-            string bestStatus = await GetClassificationAsync(text, new[] { "Paid", "Pending" });
-            // If "Pending" is the best label, mark it as not paid
-            expense.Paid = !bestStatus.Equals("Pending", StringComparison.OrdinalIgnoreCase);
-
-            // 5. Serialize the final expense object to JSON (with indentation)
-            //return JsonSerializer.Serialize(expense, new JsonSerializerOptions { WriteIndented = true });
-
-            return expense;
+            
         }
 
 
@@ -157,105 +223,105 @@ namespace ExpenseExtraction
         private static readonly Dictionary<string, int> SpelledNumbers = new(StringComparer.OrdinalIgnoreCase)
     {
         { "zero", 0 },
-{ "one", 1 },
-{ "two", 2 },
-{ "three", 3 },
-{ "four", 4 },
-{ "five", 5 },
-{ "six", 6 },
-{ "seven", 7 },
-{ "eight", 8 },
-{ "nine", 9 },
-{ "ten", 10 },
-{ "eleven", 11 },
-{ "twelve", 12 },
-{ "thirteen", 13 },
-{ "fourteen", 14 },
-{ "fifteen", 15 },
-{ "sixteen", 16 },
-{ "seventeen", 17 },
-{ "eighteen", 18 },
-{ "nineteen", 19 },
-{ "twenty", 20 },
-{ "twenty-one", 21 },
-{ "twenty-two", 22 },
-{ "twenty-three", 23 },
-{ "twenty-four", 24 },
-{ "twenty-five", 25 },
-{ "twenty-six", 26 },
-{ "twenty-seven", 27 },
-{ "twenty-eight", 28 },
-{ "twenty-nine", 29 },
-{ "thirty", 30 },
-{ "thirty-one", 31 },
-{ "thirty-two", 32 },
-{ "thirty-three", 33 },
-{ "thirty-four", 34 },
-{ "thirty-five", 35 },
-{ "thirty-six", 36 },
-{ "thirty-seven", 37 },
-{ "thirty-eight", 38 },
-{ "thirty-nine", 39 },
-{ "forty", 40 },
-{ "forty-one", 41 },
-{ "forty-two", 42 },
-{ "forty-three", 43 },
-{ "forty-four", 44 },
-{ "forty-five", 45 },
-{ "forty-six", 46 },
-{ "forty-seven", 47 },
-{ "forty-eight", 48 },
-{ "forty-nine", 49 },
-{ "fifty", 50 },
-{ "fifty-one", 51 },
-{ "fifty-two", 52 },
-{ "fifty-three", 53 },
-{ "fifty-four", 54 },
-{ "fifty-five", 55 },
-{ "fifty-six", 56 },
-{ "fifty-seven", 57 },
-{ "fifty-eight", 58 },
-{ "fifty-nine", 59 },
-{ "sixty", 60 },
-{ "sixty-one", 61 },
-{ "sixty-two", 62 },
-{ "sixty-three", 63 },
-{ "sixty-four", 64 },
-{ "sixty-five", 65 },
-{ "sixty-six", 66 },
-{ "sixty-seven", 67 },
-{ "sixty-eight", 68 },
-{ "sixty-nine", 69 },
-{ "seventy", 70 },
-{ "seventy-one", 71 },
-{ "seventy-two", 72 },
-{ "seventy-three", 73 },
-{ "seventy-four", 74 },
-{ "seventy-five", 75 },
-{ "seventy-six", 76 },
-{ "seventy-seven", 77 },
-{ "seventy-eight", 78 },
-{ "seventy-nine", 79 },
-{ "eighty", 80 },
-{ "eighty-one", 81 },
-{ "eighty-two", 82 },
-{ "eighty-three", 83 },
-{ "eighty-four", 84 },
-{ "eighty-five", 85 },
-{ "eighty-six", 86 },
-{ "eighty-seven", 87 },
-{ "eighty-eight", 88 },
-{ "eighty-nine", 89 },
-{ "ninety", 90 },
-{ "ninety-one", 91 },
-{ "ninety-two", 92 },
-{ "ninety-three", 93 },
-{ "ninety-four", 94 },
-{ "ninety-five", 95 },
-{ "ninety-six", 96 },
-{ "ninety-seven", 97 },
-{ "ninety-eight", 98 },
-{ "ninety-nine", 99 }
+        { "one", 1 },
+        { "two", 2 },
+        { "three", 3 },
+        { "four", 4 },
+        { "five", 5 },
+        { "six", 6 },
+        { "seven", 7 },
+        { "eight", 8 },
+        { "nine", 9 },
+        { "ten", 10 },
+        { "eleven", 11 },
+        { "twelve", 12 },
+        { "thirteen", 13 },
+        { "fourteen", 14 },
+        { "fifteen", 15 },
+        { "sixteen", 16 },
+        { "seventeen", 17 },
+        { "eighteen", 18 },
+        { "nineteen", 19 },
+        { "twenty", 20 },
+        { "twenty-one", 21 },
+        { "twenty-two", 22 },
+        { "twenty-three", 23 },
+        { "twenty-four", 24 },
+        { "twenty-five", 25 },
+        { "twenty-six", 26 },
+        { "twenty-seven", 27 },
+        { "twenty-eight", 28 },
+        { "twenty-nine", 29 },
+        { "thirty", 30 },
+        { "thirty-one", 31 },
+        { "thirty-two", 32 },
+        { "thirty-three", 33 },
+        { "thirty-four", 34 },
+        { "thirty-five", 35 },
+        { "thirty-six", 36 },
+        { "thirty-seven", 37 },
+        { "thirty-eight", 38 },
+        { "thirty-nine", 39 },
+        { "forty", 40 },
+        { "forty-one", 41 },
+        { "forty-two", 42 },
+        { "forty-three", 43 },
+        { "forty-four", 44 },
+        { "forty-five", 45 },
+        { "forty-six", 46 },
+        { "forty-seven", 47 },
+        { "forty-eight", 48 },
+        { "forty-nine", 49 },
+        { "fifty", 50 },
+        { "fifty-one", 51 },
+        { "fifty-two", 52 },
+        { "fifty-three", 53 },
+        { "fifty-four", 54 },
+        { "fifty-five", 55 },
+        { "fifty-six", 56 },
+        { "fifty-seven", 57 },
+        { "fifty-eight", 58 },
+        { "fifty-nine", 59 },
+        { "sixty", 60 },
+        { "sixty-one", 61 },
+        { "sixty-two", 62 },
+        { "sixty-three", 63 },
+        { "sixty-four", 64 },
+        { "sixty-five", 65 },
+        { "sixty-six", 66 },
+        { "sixty-seven", 67 },
+        { "sixty-eight", 68 },
+        { "sixty-nine", 69 },
+        { "seventy", 70 },
+        { "seventy-one", 71 },
+        { "seventy-two", 72 },
+        { "seventy-three", 73 },
+        { "seventy-four", 74 },
+        { "seventy-five", 75 },
+        { "seventy-six", 76 },
+        { "seventy-seven", 77 },
+        { "seventy-eight", 78 },
+        { "seventy-nine", 79 },
+        { "eighty", 80 },
+        { "eighty-one", 81 },
+        { "eighty-two", 82 },
+        { "eighty-three", 83 },
+        { "eighty-four", 84 },
+        { "eighty-five", 85 },
+        { "eighty-six", 86 },
+        { "eighty-seven", 87 },
+        { "eighty-eight", 88 },
+        { "eighty-nine", 89 },
+        { "ninety", 90 },
+        { "ninety-one", 91 },
+        { "ninety-two", 92 },
+        { "ninety-three", 93 },
+        { "ninety-four", 94 },
+        { "ninety-five", 95 },
+        { "ninety-six", 96 },
+        { "ninety-seven", 97 },
+        { "ninety-eight", 98 },
+        { "ninety-nine", 99 }
 
     };
 

@@ -104,13 +104,17 @@ namespace MoneyTrail.Components.Pages
             IsRecording = true;   // Start the pulsating ring animation
             StateHasChanged();
 
-            await AudioService.StartRecordingAsync();
 
+            await AudioService.StartRecordingAsync();
+            
         }
 
 
         public async Task StopRecording()
         {
+            
+            StateHasChanged();
+
             recordedAudioStream = await AudioService.StopRecordingAsync();
 
             IsRecording = false;  // Stop the pulsating animation
@@ -131,9 +135,14 @@ namespace MoneyTrail.Components.Pages
 
             AudioSource = $"data:audio/mpeg;base64,{Convert.ToBase64String(AudioBytes)}";
 
+            IsLoading = true;
+            StateHasChanged();
+            
+            
             // Convert audio to text
             transcribedText = await ExpenseExtractorService.ConvertAudioToTextAsync(AudioBytes);
 
+            IsLoading = false;
             StateHasChanged();
         }
         ///Ends Here
@@ -163,23 +172,5 @@ namespace MoneyTrail.Components.Pages
         ///
 
 
-
-        //private async Task StartListening()
-        //{
-        //    IsLoading = false;    // Ensure loading is hidden while recording
-        //    StateHasChanged();
-
-            
-        //    IsLoading = true;     // Show loading spinner (processing speech)
-        //    StateHasChanged();
-
-        //    // Simulate processing delay (Replace with actual speech API processing)
-        //    await Task.Delay(2000);
-
-        //    // Example transcribed text (Replace with actual result)
-        //    //ExpenseToAdd.Description = "Rupees 300 spent on food";
-
-            
-        //}
     }
 }
