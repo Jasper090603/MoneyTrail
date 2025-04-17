@@ -26,6 +26,7 @@ namespace MoneyTrail
             builder.Services.AddMauiBlazorWebView();
             builder.Services.AddSingleton<ExpenseService>();
             builder.Services.AddHttpClient<ExpenseExtractorService>();
+            builder.Services.AddHttpClient<OCRExpenseExtractorService>();
 
             builder.Services.AddSingleton(AudioManager.Current);
             builder.Services.AddSingleton<IAudioService, AudioService>();

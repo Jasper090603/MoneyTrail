@@ -4,23 +4,46 @@
         <div class="popup">
             <button class="close-btn" @onclick="ClosePopup">✖</button>
 
-            <h2>AddExpenseByScan</h2>
+            <h3>Capture and Confirm Image</h3>
+
+            @if (!string.IsNullOrEmpty(base64Image))
+            {
+                <div>
+                    <img src="@base64Image" alt="Captured Image" style="max-width:50%; height:auto;" />
+                </div>
 
 
-            <h3>Upload Document</h3>
-
-            <InputFile OnChange="UploadFile" />
-            <p>@statusMessage</p>
-
-            <button @onclick="ListFiles">List Saved Files</button>
-
-            <ul>
-                @foreach (var file in savedFiles)
+                <!-- Loading Spinner (Appears when processing the transcribed text) -->
+                @if (IsLoading)
                 {
-                    <li>@file</li>
+                    <div class="loading-spinner"></div>
                 }
-            </ul>
+
+
+
+                <div style="margin-top:1em;">
+                    <button @onclick="AcceptImage">Use Image</button>
+                    <button @onclick="RetakeImage">Retake</button>
+                    <button @onclick="DeleteImage">Delete</button>
+                </div>
+            }
+            else
+            {
+                <button @onclick="OpenCamera">Capture Image</button>
+            }
+
+          @* <div>@ExtractedText</div> *@
 
         </div>
     </div>
 </div>
+
+@if (IsAddPopupVisible)
+{
+    <AddExpensePopupByScan ExpenseImagePath= "@base64Image"  ExpenseToAdd="ExtractedExpense" OnClose="CloseAddPopupByScan" />
+}
+
+
+
+
+

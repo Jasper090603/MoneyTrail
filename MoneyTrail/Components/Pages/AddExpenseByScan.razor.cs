@@ -1,45 +1,138 @@
-﻿using Microsoft.AspNetCore.Components;
+﻿using System.Diagnostics;
+using System.Threading.Tasks;
+using ExpenseExtraction;
+using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
+using Microsoft.JSInterop;
+using Microsoft.Maui.Controls;
+using MoneyTrail.Models;
+using MoneyTrail.Services;
+
+
 
 namespace MoneyTrail.Components.Pages
 {
     public partial class AddExpenseByScan
     {
-        private string statusMessage = string.Empty;
-        private List<string> savedFiles = new();
+        
+        private string imagePath;      // Actual file path on the device
+        private string base64Image;    // For displaying the image in the Blazor WebView
+        private string ExtractedText;
+        private Expense ExtractedExpense;
 
-        // Upload file and save to local storage
-        private async Task UploadFile(InputFileChangeEventArgs e)
+        private bool IsLoading = false;
+
+
+
+        [Inject]
+        OCRExpenseExtractorService OCRExpenseExtractorService { get; set; }
+
+        [Inject]
+        ExpenseExtractorService ExpenseExtractorService { get; set; }
+
+
+
+
+        private async Task OpenCamera()
         {
-            var file = e.File;
-
-            if (file != null)
+            try
             {
-                var fileName = file.Name;
-                var filePath = Path.Combine(FileSystem.AppDataDirectory, fileName);
+                if (MediaPicker.Default.IsCaptureSupported)
+                {
+                    var photo = await MediaPicker.Default.CapturePhotoAsync();
+                    if (photo != null)
+                    {
+                        // Save the photo to the device
+                        var localFilePath = Path.Combine(FileSystem.CacheDirectory, photo.FileName);
+                        using (var sourceStream = await photo.OpenReadAsync())
+                        using (var destinationStream = File.OpenWrite(localFilePath))
+                        {
+                            await sourceStream.CopyToAsync(destinationStream);
+                        }
 
-                using var stream = file.OpenReadStream(5 * 1024 * 1024); // 5 MB max file size
-                using var fileStream = File.Create(filePath);
-                await stream.CopyToAsync(fileStream);
+                        // Store the path for later use (OCR, etc.)
+                        imagePath = localFilePath;
 
-                statusMessage = $"File saved: {filePath}";
+                        // Read the file into memory to create a Base64 string
+                        using var fileStream = File.OpenRead(localFilePath);
+                        using var ms = new MemoryStream();
+                        await fileStream.CopyToAsync(ms);
+                        var bytes = ms.ToArray();
+                        var base64 = Convert.ToBase64String(bytes);
+
+                        // Use a data URL for the <img> src
+                        // If your images can be JPG, PNG, etc., you might detect content type. 
+                        // Here we assume PNG for demonstration.
+                        base64Image = $"data:image/png;base64,{base64}";
+                    }
+                }
+                else
+                {
+                    await ShowAlert("Camera not supported on this device.");
+                }
             }
-            else
+            catch (Exception ex)
             {
-                statusMessage = "No file selected.";
+                await ShowAlert($"Error capturing image: {ex.Message}");
             }
         }
 
-        // List saved files
-        private void ListFiles()
-        {
-            savedFiles.Clear();
-            var files = Directory.GetFiles(FileSystem.AppDataDirectory);
+        
+       
 
-            foreach (var file in files)
+        private async Task AcceptImage()
+        {
+            IsLoading = true;
+            // The user has confirmed they want to use this image.
+            // imagePath holds the actual file path for OCR or other processing.
+            if (!string.IsNullOrEmpty(imagePath) && File.Exists(imagePath))
             {
-                savedFiles.Add(Path.GetFileName(file));
+                
+               
+                //IsLoading = false;
+
+                string cleanbase64Image = OCRExpenseExtractorService.CleanBase64String(base64Image);
+                ExtractedText = await OCRExpenseExtractorService.ExtractTextFromImageAsync(cleanbase64Image);
+
+                ExtractedExpense = await ExpenseExtractorService.ExtractExpenseDetailsAsync(ExtractedText);
+                IsLoading = false;
+                OpenAddPopupByScan();
             }
+            else
+            {
+                Debug.WriteLine("No image found");
+                IsLoading = false;
+            }
+            
+        }
+
+        private async Task RetakeImage()
+        {
+            DeleteCurrentImageFile();
+            base64Image = null;
+            imagePath = null;
+            await OpenCamera();
+        }
+
+        private void DeleteImage()
+        {
+            DeleteCurrentImageFile();
+            base64Image = null;
+            imagePath = null;
+        }
+
+        private void DeleteCurrentImageFile()
+        {
+            if (!string.IsNullOrEmpty(imagePath) && File.Exists(imagePath))
+            {
+                File.Delete(imagePath);
+            }
+        }
+
+        private async Task ShowAlert(string message)
+        {
+            // Simple console alert, or replace with platform-specific UI.
+            await Task.Run(() => Console.WriteLine(message));
         }
 
 
@@ -59,6 +152,31 @@ namespace MoneyTrail.Components.Pages
         {
             IsPopupVisible = false;
             OnClose.InvokeAsync();
+        }
+
+        
+
+
+
+
+
+
+
+        ///<summary>
+        ///Opening AddExpensePopupByScan window
+        /// </summary>
+        //Local Variables 
+        private bool IsAddPopupVisible { get; set; } = false;
+
+        private void OpenAddPopupByScan()
+        {
+            IsAddPopupVisible = true;
+        }
+
+        private void CloseAddPopupByScan()
+        {
+            IsAddPopupVisible = false;
+
         }
 
         [Parameter] public EventCallback OnClose { get; set; }
