@@ -92,7 +92,7 @@ namespace MoneyTrail.Components.Pages
                 //IsLoading = false;
 
                 string cleanbase64Image = OCRExpenseExtractorService.CleanBase64String(base64Image);
-                ExtractedText = await OCRExpenseExtractorService.ExtractTextFromImageAsync(cleanbase64Image);
+                ExtractedText = await OCRExpenseExtractorService.ExtractExpenseDetails(cleanbase64Image);
 
                 ExtractedExpense = await ExpenseExtractorService.ExtractExpenseDetailsAsync(ExtractedText);
                 IsLoading = false;

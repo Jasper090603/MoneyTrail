@@ -86,7 +86,7 @@
         <PackageReference Include="Replicate.Net" Version="0.0.7" />
         <PackageReference Include="Replicate.Net.DependencyInjection" Version="0.0.6" />
         <PackageReference Include="Tesseract" Version="5.2.0" />
-
+		<PackageReference Include="Google.Cloud.DocumentAI.V1" Version="3.0.0" />
 		
     </ItemGroup>
 
