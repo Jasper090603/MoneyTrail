@@ -46,7 +46,7 @@ namespace MoneyTrail.Components.Pages
             IsLoading = true;     // Show loading spinner (processing speech)
             StateHasChanged();
 
-            ExtractedExpense = await ExpenseExtractorService.ExtractExpenseDetailsAsync(transcribedText);
+            ExtractedExpense = await ExpenseExtractorService.CreatingExpenseFromSpeech(transcribedText);
             IsLoading = false;  // Hide loading spinner
             StateHasChanged();
 

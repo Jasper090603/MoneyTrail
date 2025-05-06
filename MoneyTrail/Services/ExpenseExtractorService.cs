@@ -8,6 +8,7 @@ using System.Text.RegularExpressions;
 using MoneyTrail.Models;
 using Microsoft.Recognizers.Text;
 using Microsoft.Recognizers.Text.DateTime;
+using System.Diagnostics;
 
 
 namespace ExpenseExtraction
@@ -40,6 +41,16 @@ namespace ExpenseExtraction
             {"Card", 3}
         };
 
+
+        public class StructuredExpense
+        {
+            public decimal amount { get; set; }
+            public DateTime datetime { get; set; }
+            public string payment_method { get; set; }
+            public string category { get; set; }
+            public bool paid { get; set; }
+            public string description { get; set; }
+        }
 
         public ExpenseExtractorService(HttpClient httpClient)
         {
@@ -145,78 +156,189 @@ namespace ExpenseExtraction
 
 
         // Extracts expense details from transcribed text using zero-shot classification.
-        public async Task<Expense> ExtractExpenseDetailsAsync(string text)
+        //public async Task<Expense> ExtractExpenseDetailsAsync(string text)
+        //{
+        //    try
+        //    {
+        //        // Create the initial expense with default values
+        //        var expense = new Expense
+        //        {
+        //            // From Transaction base class
+        //            Id = Guid.NewGuid(),
+        //            Date = DateTime.Now,
+        //            Amount = 0m,
+        //            Description = text,
+        //            PaymentMethod = new PaymentMethod { Id = 1, Name = "Cash" },
+
+        //            // Expense-specific properties
+        //            Category = new Category { Id = 0, Name = "" },
+        //            Paid = true
+        //        };
+
+        //        // 1. Extract Category using zero-shot classification
+        //        string bestCategory = await GetClassificationAsync(text, CATEGORY_MAPPING.Keys);
+        //        expense.Category.Id = CATEGORY_MAPPING[bestCategory];
+        //        expense.Category.Name = bestCategory;
+
+
+        //        // 2. Extract Payment Method using zero-shot classification
+        //        bool mentionsUPI = text.Contains("upi", StringComparison.OrdinalIgnoreCase);
+        //        bool mentionsCard = text.Contains("card", StringComparison.OrdinalIgnoreCase);
+
+        //        string bestPaymentMethod;
+
+        //        if (!mentionsUPI && !mentionsCard)
+        //        {
+        //            // Don’t call zero-shot; default to Cash
+        //            bestPaymentMethod = "Cash";
+        //        }
+        //        else
+        //        {
+        //            bestPaymentMethod = await GetClassificationAsync(text, PAYMENT_METHOD_MAPPING.Keys);
+        //        }
+        //        expense.PaymentMethod.Id = PAYMENT_METHOD_MAPPING[bestPaymentMethod];
+        //        expense.PaymentMethod.Name = bestPaymentMethod;
+
+        //        // 3. Extract Amount using regex (looks for number with optional decimal places)
+        //        Match amountMatch = Regex.Match(ConvertSpelledAmountToStructured(text), @"^[0-9]{1,3}(,[0-9]{2})*(,[0-9]{3})?$");
+        //        if (amountMatch.Success)
+        //        {
+        //            expense.Amount = decimal.Parse(amountMatch.Value);
+        //        }
+
+        //        // 4. Determine Payment Status using zero-shot classification
+        //        string bestStatus = await GetClassificationAsync(text, new[] { "Paid", "Pending" });
+        //        // If "Pending" is the best label, mark it as not paid
+        //        expense.Paid = !bestStatus.Equals("Pending", StringComparison.OrdinalIgnoreCase);
+
+        //        // 5. Determine Date using Microsoft DateTime Recognizer 
+        //        expense.Date = await ExtractDateFromTextAsync(text);
+
+
+        //        // 6. Return expense
+        //        return expense;
+        //    }
+        //    catch
+        //    {
+        //        ExceptionString = "Could not create expense, Please try again later!";
+        //        await Application.Current.MainPage.DisplayAlert("Alert", ExceptionString, "OK");
+        //        return null;
+        //    }
+
+        //}
+
+        public async Task<string> GeminiStructuredText(string SpeechText)
+        {
+            string apiKey = "AIzaSyAMXpjR0ZPBCyDoraLmg7R6gLiANMusIeM";
+            string endpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=AIzaSyAMXpjR0ZPBCyDoraLmg7R6gLiANMusIeM";
+            string structuredText = string.Empty;
+            try
+            {
+                var promptText = $@"
+                Extract the following from this text and format it as JSON with:
+                - amount
+                - datetime (if no datetime is mentioned then return the current datetime)
+                - payment method(options: Cash, UPI, Card, if not mentioned then Cash by default)
+                - category (out of these options which best suits: Entertainment, Food, Travel, Shopping, Bills, Education, Groceries)
+                - description (give a short description for this expense)
+
+                Receipt Text:
+                ""{SpeechText}""
+                ";
+
+                var requestBody = new
+                {
+                    contents = new[]
+                    {
+            new {
+                parts = new[] {
+                    new { text = promptText }
+                }
+            }
+        }
+                };
+
+                using var client = new HttpClient();
+                var json = System.Text.Json.JsonSerializer.Serialize(requestBody);
+                var content = new StringContent(json, Encoding.UTF8, "application/json");
+
+                //var endpoint = $"https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=YOUR_API_KEY";
+                var response = await client.PostAsync(endpoint, content);
+                var result = await response.Content.ReadAsStringAsync();
+
+                return result;
+
+            }
+            catch (Exception ex)
+            {
+                return null;
+            }
+        }
+
+
+        public static StructuredExpense ParseGeminiExpense(string geminiResponse)
         {
             try
             {
-                // Create the initial expense with default values
+                var jsonDoc = JsonDocument.Parse(geminiResponse);
+                var text = jsonDoc.RootElement
+                    .GetProperty("candidates")[0]
+                    .GetProperty("content")
+                    .GetProperty("parts")[0]
+                    .GetProperty("text")
+                    .GetString();
+
+                // Match content inside ```json ... ```
+                var match = Regex.Match(text, @"```json\s*(\{.*?\})\s*```", RegexOptions.Singleline);
+                if (!match.Success) return null;
+
+                string jsonText = match.Groups[1].Value;
+
+                var options = new JsonSerializerOptions
+                {
+                    PropertyNameCaseInsensitive = true
+                };
+
+                var expense = JsonSerializer.Deserialize<StructuredExpense>(jsonText, options);
+                return expense;
+            }
+            catch(Exception ex)
+            {
+                Debug.WriteLine(ex.Message);
+                return null;
+            }
+        }
+
+        public async Task<Expense> CreatingExpenseFromSpeech(string transcribedText)
+        {
+            try
+            {
+                var httpclient = new HttpClient();
+                var service = new ExpenseExtractorService(httpclient);
+                string Result = await service.GeminiStructuredText(transcribedText);
+                StructuredExpense structuredExpense = ParseGeminiExpense(Result);
+
                 var expense = new Expense
                 {
                     // From Transaction base class
                     Id = Guid.NewGuid(),
-                    Date = DateTime.Now,
-                    Amount = 0m,
-                    Description = text,
-                    PaymentMethod = new PaymentMethod { Id = 1, Name = "Cash" },
+                    Date = structuredExpense.datetime,
+                    Amount = structuredExpense.amount,
+                    Description = structuredExpense.description,
+                    PaymentMethod = new PaymentMethod { Id = PAYMENT_METHOD_MAPPING[structuredExpense.payment_method], Name = structuredExpense.payment_method },
 
                     // Expense-specific properties
-                    Category = new Category { Id = 0, Name = "" },
+                    Category = new Category { Id = CATEGORY_MAPPING[structuredExpense.category], Name = structuredExpense.category },
                     Paid = true
                 };
-
-                // 1. Extract Category using zero-shot classification
-                string bestCategory = await GetClassificationAsync(text, CATEGORY_MAPPING.Keys);
-                expense.Category.Id = CATEGORY_MAPPING[bestCategory];
-                expense.Category.Name = bestCategory;
-
-
-                // 2. Extract Payment Method using zero-shot classification
-                bool mentionsUPI = text.Contains("upi", StringComparison.OrdinalIgnoreCase);
-                bool mentionsCard = text.Contains("card", StringComparison.OrdinalIgnoreCase);
-
-                string bestPaymentMethod;
-
-                if (!mentionsUPI && !mentionsCard)
-                {
-                    // Don’t call zero-shot; default to Cash
-                    bestPaymentMethod = "Cash";
-                }
-                else
-                {
-                    bestPaymentMethod = await GetClassificationAsync(text, PAYMENT_METHOD_MAPPING.Keys);
-                }
-                expense.PaymentMethod.Id = PAYMENT_METHOD_MAPPING[bestPaymentMethod];
-                expense.PaymentMethod.Name = bestPaymentMethod;
-
-                // 3. Extract Amount using regex (looks for number with optional decimal places)
-                Match amountMatch = Regex.Match(ConvertSpelledAmountToStructured(text), @"^[0-9]{1,3}(,[0-9]{2})*(,[0-9]{3})?$");
-                if (amountMatch.Success)
-                {
-                    expense.Amount = decimal.Parse(amountMatch.Value);
-                }
-
-                // 4. Determine Payment Status using zero-shot classification
-                string bestStatus = await GetClassificationAsync(text, new[] { "Paid", "Pending" });
-                // If "Pending" is the best label, mark it as not paid
-                expense.Paid = !bestStatus.Equals("Pending", StringComparison.OrdinalIgnoreCase);
-
-                // 5. Determine Date using Microsoft DateTime Recognizer 
-                expense.Date = await ExtractDateFromTextAsync(text);
-
-
-                // 6. Return expense
                 return expense;
-            }
-            catch
+            }catch(Exception ex)
             {
-                ExceptionString = "Could not create expense, Please try again later!";
-                await Application.Current.MainPage.DisplayAlert("Alert", ExceptionString, "OK");
+                Debug.WriteLine(ex.Message);
                 return null;
             }
-            
+           
         }
-
-
 
 
         // 1) Small dictionary for spelled-out numbers (expand as needed)
