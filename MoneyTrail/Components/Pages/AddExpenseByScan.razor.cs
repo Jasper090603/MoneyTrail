@@ -92,9 +92,12 @@ namespace MoneyTrail.Components.Pages
                 //IsLoading = false;
 
                 string cleanbase64Image = OCRExpenseExtractorService.CleanBase64String(base64Image);
-                ExtractedText = await OCRExpenseExtractorService.ExtractExpenseDetails(cleanbase64Image);
+                OCRExpenseExtractorService.ExtractedText = await OCRExpenseExtractorService.ExtractTextFromImageAsync(cleanbase64Image);
 
-                ExtractedExpense = await ExpenseExtractorService.ExtractExpenseDetailsAsync(ExtractedText);
+                //string Result = await OCRExpenseExtractorService.GeminiStructuredText(ExtractedText);
+
+                ExtractedExpense = await OCRExpenseExtractorService.CreatingExpenseFromScan();
+                ExtractedExpense.imagePath = imagePath;
                 IsLoading = false;
                 OpenAddPopupByScan();
             }

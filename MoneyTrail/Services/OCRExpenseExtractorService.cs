@@ -11,6 +11,9 @@ using GcvImage = Google.Cloud.Vision.V1.Image;
 using Google.Apis.Auth.OAuth2;
 using Microsoft.Maui.Controls.PlatformConfiguration;
 using Newtonsoft.Json;
+using System.Text.RegularExpressions;
+using static System.Net.Mime.MediaTypeNames;
+using System.Net.Http;
 
 
 namespace MoneyTrail.Services
@@ -19,7 +22,28 @@ namespace MoneyTrail.Services
 
     public class OCRExpenseExtractorService
     {
+
+        public string ExtractedText;
         
+
+        // Mapping dictionaries for categories and payment methods
+        private readonly Dictionary<string, int> CATEGORY_MAPPING = new()
+        {
+            {"Entertainment", 1},
+            {"Food", 2},
+            {"Travel", 3},
+            {"Shopping", 4},
+            {"Bills", 5},
+            {"Education", 6},
+            {"Groceries", 7}
+        };
+
+        private readonly Dictionary<string, int> PAYMENT_METHOD_MAPPING = new()
+        {
+            {"Cash", 1},
+            {"UPI", 2},
+            {"Card", 3}
+        };
 
 
         public OCRExpenseExtractorService(HttpClient httpClient)
@@ -29,8 +53,16 @@ namespace MoneyTrail.Services
             //    _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", API_KEY);
         }
 
-        
 
+        public class StructuredExpense
+        {
+            public decimal amount { get; set; }
+            public DateTime datetime { get; set; }
+            public string payment_method { get; set; }
+            public string category { get; set; }
+            public bool paid { get; set; }
+            public string description { get; set; }
+        }
 
         // Hardcoded API key (replace with your actual API key)
         private const string ApiKey = "AIzaSyC_YNFAV2nT8zKZyeJuWWIraUsHcN7PIQY";
@@ -94,72 +126,113 @@ namespace MoneyTrail.Services
         }
 
 
-        public async Task<string> ExtractExpenseDetails(string base64Content)
+        public async Task<string> GeminiStructuredText(string receiptText)
         {
-            //string accessToken = "AIzaSyC_YNFAV2nT8zKZyeJuWWIraUsHcN7PIQY";
-            string accessToken = await GetGoogleAccessTokenAsync();
-            var apiUrl = "https://us-documentai.googleapis.com/v1/projects/418538579748/locations/us/processors/2a62f4b907130db5:process";
-
-
-            var jsonRequest = new
-            {
-                rawDocument = new
-                {
-                    content = base64Content,
-                    mimeType = "application/pdf" // or image/jpeg, image/png
-                }
-            };
-
-            var client = new HttpClient();
-            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
-
-            var content = new StringContent(System.Text.Json.JsonSerializer.Serialize(jsonRequest));
-            content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
-
-            var response = await client.PostAsync(apiUrl, content);
-            string responseString = await response.Content.ReadAsStringAsync();
-
-            Console.WriteLine("Response:");
-            Console.WriteLine(responseString);
-            return responseString;
-        }
-
-
-        public async Task<string> GetGoogleAccessTokenAsync()
-        {
-            // OAuth 2.0 endpoints and parameters
-            var authUrl = new Uri("https://accounts.google.com/o/oauth2/v2/auth");
-            var clientId = "418538579748-dmbgm0645u6g653ougcnvlti3oig3m7m.apps.googleusercontent.com";
-            var redirectUrl = new Uri("com.googleusercontent.apps.418538579748-dmbgm0645u6g653ougcnvlti3oig3m7m:/oauth2redirect");
-
-            // Construct the authorization URL with necessary parameters
-            var authRequestUrl = new Uri($"{authUrl}?client_id={clientId}" +
-                                         $"&redirect_uri={Uri.EscapeDataString(redirectUrl.ToString())}" +
-                                         $"&response_type=token" +
-                                         $"&scope=https://www.googleapis.com/auth/cloud-platform" +
-                                         $"&access_type=offline" +
-                                         $"&include_granted_scopes=true");
-
+            string apiKey = "AIzaSyAMXpjR0ZPBCyDoraLmg7R6gLiANMusIeM";
+            string endpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=AIzaSyAMXpjR0ZPBCyDoraLmg7R6gLiANMusIeM";
+            string structuredText = string.Empty;
             try
             {
-                // Initiate OAuth 2.0 authentication flow
-                var result = await WebAuthenticator.Default.AuthenticateAsync(new WebAuthenticatorOptions
-                {
-                    Url = authRequestUrl,
-                    CallbackUrl = redirectUrl
-                });
+                var promptText = $@"
+                Extract the following from this receipt text and format it as JSON with:
+                - amount
+                - datetime
+                - payment method(options: Cash, UPI, Card, if not mentioned then Cash by default)
+                - category (out of these options which best suits: Entertainment, Food, Travel, Shopping, Bills, Education, Groceries)
+                - description (give a short description for this expense)
 
-                // Get the access token from the authentication result
-                var accessToken = result?.AccessToken;
-                return accessToken;
+                Receipt Text:
+                ""{receiptText}""
+                ";
+
+                var requestBody = new
+                {
+                    contents = new[]
+                    {
+            new {
+                parts = new[] {
+                    new { text = promptText }
+                }
+            }
+        }
+                };
+
+                using var client = new HttpClient();
+                var json = System.Text.Json.JsonSerializer.Serialize(requestBody);
+                var content = new StringContent(json, Encoding.UTF8, "application/json");
+
+                //var endpoint = $"https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=YOUR_API_KEY";
+                var response = await client.PostAsync(endpoint, content);
+                var result = await response.Content.ReadAsStringAsync();
+
+                return result;
+
             }
             catch (Exception ex)
             {
-                // Handle any errors during the authentication process
-                Console.WriteLine($"Error during authentication: {ex.Message}");
                 return null;
             }
         }
+
+        public static StructuredExpense ParseGeminiExpense(string geminiResponse)
+        {
+            try
+            {
+                var jsonDoc = JsonDocument.Parse(geminiResponse);
+                var text = jsonDoc.RootElement
+                    .GetProperty("candidates")[0]
+                    .GetProperty("content")
+                    .GetProperty("parts")[0]
+                    .GetProperty("text")
+                    .GetString();
+
+                // Match content inside ```json ... ```
+                var match = Regex.Match(text, @"```json\s*(\{.*?\})\s*```", RegexOptions.Singleline);
+                if (!match.Success) return null;
+
+                string jsonText = match.Groups[1].Value;
+
+                var options = new JsonSerializerOptions
+                {
+                    PropertyNameCaseInsensitive = true
+                };
+
+                var expense = System.Text.Json.JsonSerializer.Deserialize<StructuredExpense>(jsonText, options);
+                return expense;
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+
+        public async Task<Expense> CreatingExpenseFromScan()
+        {
+            var httpclient = new HttpClient();
+            var service = new OCRExpenseExtractorService(httpclient);
+            string Result = await service.GeminiStructuredText(ExtractedText);
+            StructuredExpense structuredExpense = ParseGeminiExpense(Result);
+
+            var expense = new Expense
+            {
+                // From Transaction base class
+                Id = Guid.NewGuid(),
+                Date = structuredExpense.datetime,
+                Amount = structuredExpense.amount,
+                Description = structuredExpense.description,
+                PaymentMethod = new PaymentMethod { Id = PAYMENT_METHOD_MAPPING[structuredExpense.payment_method], Name = structuredExpense.payment_method },
+
+                // Expense-specific properties
+                Category = new Category { Id = CATEGORY_MAPPING[structuredExpense.category], Name = structuredExpense.category },
+                Paid = true
+            };
+            return expense;
+        }
+
+
+
+       
 
         public string CleanBase64String(string base64String)
         {
