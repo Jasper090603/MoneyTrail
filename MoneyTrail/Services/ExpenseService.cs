@@ -15,7 +15,7 @@ namespace MoneyTrail.Services
         /// <summary>
         /// This provides a platform-specific path to the app's data directory.
         /// </summary>
-        string FilePath = Path.Combine(FileSystem.AppDataDirectory, "Expense.json");
+        public string FilePath = Path.Combine(FileSystem.AppDataDirectory, "Expense.json");
 
 
         /// <summary>
@@ -215,6 +215,51 @@ namespace MoneyTrail.Services
                 return "Paid";
             }
             else return "Pending";
+        }
+
+
+
+        /// <summary>
+        /// For Analytics Page
+        /// </summary>
+        /// <returns></returns>
+        public List<double> GetExpenseCountsByCategory()
+        {
+            // Initialize the counts for each category
+
+            List<double> categoryCounts = new List<double>(new double[7]);
+
+            List<Expense> expenses = ReadData();
+
+            foreach (var expense in expenses)
+            {
+                switch (expense.Category.Name.ToLower())
+                {
+                    case "entertainment":
+                        categoryCounts[0]++;
+                        break;
+                    case "food":
+                        categoryCounts[1]++;
+                        break;
+                    case "travel":
+                        categoryCounts[2]++;
+                        break;
+                    case "shopping":
+                        categoryCounts[3]++;
+                        break;
+                    case "bills":
+                        categoryCounts[4]++;
+                        break;
+                    case "education":
+                        categoryCounts[5]++;
+                        break;
+                    case "groceries":
+                        categoryCounts[6]++;
+                        break;
+                }
+            }
+
+            return categoryCounts;
         }
 
     }
