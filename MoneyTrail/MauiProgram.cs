@@ -6,6 +6,9 @@ using Microsoft.Maui;
 using Microsoft.Maui.Controls.Hosting;
 using Microsoft.Maui.Hosting;
 using Microsoft.AspNetCore.Components.WebView.Maui;
+using Blazorise;
+using Blazorise.Material;
+using Blazorise.Icons.Material;
 
 
 
@@ -24,6 +27,13 @@ namespace MoneyTrail
                 });
 
             builder.Services.AddMauiBlazorWebView();
+
+            // Add Blazorise services
+            builder.Services
+                .AddBlazorise()
+                .AddMaterialProviders()
+                .AddMaterialIcons();
+
             builder.Services.AddSingleton<ExpenseService>();
             builder.Services.AddHttpClient<ExpenseExtractorService>();
             builder.Services.AddHttpClient<OCRExpenseExtractorService>();

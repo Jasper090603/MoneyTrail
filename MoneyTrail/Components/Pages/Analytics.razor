@@ -1,0 +1,63 @@
+﻿@page "/Analytics"
+@using Blazorise
+@using Blazorise.Charts
+
+
+
+<Card>
+    <CardHeader>
+        <CardTitle>Monthly Expense Breakdown</CardTitle>
+    </CardHeader>
+    <CardBody>
+        <Chart @ref="doughnutChart" Type="ChartType.Doughnut" TItem="double" />
+    </CardBody>
+</Card>
+    
+
+@code {
+    private Chart<double> doughnutChart;
+    
+    // Sample data for the chart
+    private List<double> expenseData = new() { 1200, 800, 450 };
+    private List<string> categories = new() { "Food", "Travel", "Entertainment" };
+    private List<string> backgroundColors = new() 
+    { 
+        "rgba(54, 162, 235, 0.8)",  // Blue for Food
+        "rgba(255, 99, 132, 0.8)",   // Red for Travel
+        "rgba(255, 206, 86, 0.8)"    // Yellow for Entertainment
+    };
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await RenderChart();
+        }
+    }
+    
+    private async Task RenderChart()
+    {
+        if (doughnutChart == null)
+            return;
+            
+        var dataset = new DoughnutChartDataset<double>
+        {
+            Data = expenseData,
+            BackgroundColor = backgroundColors,
+            BorderWidth = 1,
+            HoverBackgroundColor = backgroundColors.Select(c => c.Replace("0.8", "1")).ToList(),
+            HoverBorderWidth = 2
+        };
+
+        await doughnutChart.Clear();
+        await doughnutChart.AddLabelsDatasetsAndUpdate(categories, dataset);
+    }
+
+    // Optional: Method to update data dynamically
+    public async Task UpdateData(double food, double travel, double entertainment)
+    {
+        expenseData = new List<double> { food, travel, entertainment };
+        await RenderChart();
+    }
+}
+

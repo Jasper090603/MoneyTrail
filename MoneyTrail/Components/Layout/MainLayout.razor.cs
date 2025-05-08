@@ -71,6 +71,11 @@ namespace MoneyTrail.Components.Layout
             NavigationManager.NavigateTo("/");
         }
 
+        private void NavigateToAnalytics()
+        {
+            NavigationManager.NavigateTo("/Analytics");
+        }
+
         private void NavigateToHistory()
         {
             NavigationManager.NavigateTo("/History");
