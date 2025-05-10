@@ -2,13 +2,84 @@
 @using Blazorise
 @using Blazorise.Charts
 
+<div class="analytics-container" style="display: flex; flex-direction: column; gap: 2rem;">
 
+    <div class="chart-section" style="max-width: 400px; margin: 0 auto;">
+        <h3>Category Breakdown</h3>
+        <Chart TItem="double" @ref="doughnutChart" Type="ChartType.Doughnut" OptionsObject="@doughnutOptions" />
+    </div>
 
-<h3>Category Breakdown</h3>
-<Chart TItem="double" @ref="doughnutChart" Type="ChartType.Doughnut" />
+    <div class="chart-section" style="max-width: 800px; margin: 0 auto;">
+        <h3>Expense Over Time</h3>
+        <div class="btn-group" role="group" style="margin-bottom: 1rem;">
+            <button class="btn @(showMonthly ? "btn-outline-primary" : "btn-primary")"
+                    @onclick="() => SetTimeView(false)">
+                Daily
+            </button>
+            <button class="btn @(showMonthly ? "btn-primary" : "btn-outline-primary")"
+                    @onclick="() => SetTimeView(true)">
+                Monthly
+            </button>
+        </div>
+        <Chart TItem="double" @ref="barChart" Type="ChartType.Bar" OptionsObject="@barChartOptions" />
+    </div>
 
-<h3>Expense Over Time</h3>
-<button @onclick="ToggleView">@((showMonthly ? "Switch to Daily" : "Switch to Monthly"))</button>
-<Chart TItem="double" @ref="barChart" Type="ChartType.Bar" />
+</div>
 
-    
+@code {
+    private object doughnutOptions = new
+    {
+        plugins = new
+        {
+            legend = new
+            {
+                display = true,
+                position = "right",
+                labels = new
+                {
+                    usePointStyle = true,
+                    pointStyle = "circle",
+                    padding = 20
+                }
+            }
+        },
+        aspectRatio = 1,
+        responsive = true,
+        maintainAspectRatio = true
+    };
+
+    private object barChartOptions = new
+    {
+        plugins = new
+        {
+            legend = new
+            {
+                display = false
+            }
+        },
+        scales = new
+        {
+            x = new
+            {
+                grid = new
+                {
+                    display = false
+                },
+                ticks = new
+                {
+                    autoSkip = false
+                }
+            },
+            y = new
+            {
+                grid = new
+                {
+                    display = true
+                },
+                beginAtZero = true
+            }
+        },
+        responsive = true,
+        maintainAspectRatio = true
+    };
+}

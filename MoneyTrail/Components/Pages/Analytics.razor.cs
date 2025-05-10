@@ -19,13 +19,24 @@ namespace MoneyTrail.Components.Pages
 
         private List<string> backgroundColors = new()
         {
-            "rgba(75, 192, 192, 0.8)",
-            "rgba(54, 162, 235, 0.8)",
-            "rgba(255, 99, 132, 0.8)",
-            "rgba(255, 159, 64, 0.8)",
-            "rgba(153, 102, 255, 0.8)",
-            "rgba(255, 206, 86, 0.8)",
-            "rgba(75, 192, 75, 0.8)"
+            "rgba(185, 183, 222, 0.8)",
+            "rgba(220, 231, 248, 0.8)",
+            "rgba(247, 223, 223, 0.8)",
+            "rgba(228, 190, 189, 0.8)",
+            "rgba(186, 197, 141, 0.8)",
+            "rgba(240, 235, 193, 0.8)",
+            "rgba(116, 144, 191, 0.8)"
+        };
+
+        private List<string> barChartColors = new()
+        {
+            "#B9B7DE",  // rgba(185, 183, 222, 1)
+            "#DCE7F8",  // rgba(220, 231, 248, 1)
+            "#F7DFDF",  // rgba(247, 223, 223, 1)
+            "#E4BEBD",  // rgba(228, 190, 189, 1)
+            "#BAC58D",  // rgba(186, 197, 141, 1)
+            "#F0EBC1",  // rgba(240, 235, 193, 1)
+            "#7490BF"   // rgba(116, 144, 191, 1)
         };
 
         private bool showMonthly = false; // toggle for daily/monthly
@@ -63,6 +74,14 @@ namespace MoneyTrail.Components.Pages
             await doughnutChart.Clear();
             await doughnutChart.AddLabelsDatasetsAndUpdate(categories, dataset);
         }
+        private async Task SetTimeView(bool monthly)
+        {
+            if (showMonthly != monthly)
+            {
+                showMonthly = monthly;
+                await RenderBarChart();
+            }
+        }
 
         private async Task RenderBarChart()
         {
@@ -75,7 +94,7 @@ namespace MoneyTrail.Components.Pages
             if (showMonthly)
             {
                 groupedData = allExpenses
-                    .GroupBy(e => e.Date.ToString("yyyy-MM"))  // e.g., "2025-05"
+                    .GroupBy(e => e.Date.ToString("yyyy-MM"))
                     .OrderBy(g => g.Key)
                     .ToDictionary(g => DateTime.ParseExact(g.Key, "yyyy-MM", CultureInfo.InvariantCulture).ToString("MMM yyyy"), g => g.Sum(e => (double)e.Amount));
             }
@@ -87,23 +106,27 @@ namespace MoneyTrail.Components.Pages
                     .ToDictionary(g => DateTime.Parse(g.Key).ToString("dd MMM"), g => g.Sum(e => (double)e.Amount));
             }
 
+            // Create a color list that cycles through the available colors
+            var backgroundColors = new List<string>();
+            var borderColors = new List<string>();
+
+            for (int i = 0; i < groupedData.Count; i++)
+            {
+                backgroundColors.Add(barChartColors[i % barChartColors.Count]);
+                borderColors.Add(barChartColors[i % barChartColors.Count]);
+            }
+
             var dataset = new BarChartDataset<double>
             {
                 Data = groupedData.Values.ToList(),
                 Label = showMonthly ? "Monthly Expense" : "Daily Expense",
-                BackgroundColor = "rgba(54, 162, 235, 0.6)",
-                BorderColor = "rgba(54, 162, 235, 1)",
+                BackgroundColor = backgroundColors,
+                BorderColor = borderColors,
                 BorderWidth = 1
             };
 
             await barChart.Clear();
             await barChart.AddLabelsDatasetsAndUpdate(groupedData.Keys.ToList(), dataset);
-        }
-
-        private async Task ToggleView()
-        {
-            showMonthly = !showMonthly;
-            await RenderBarChart();
         }
     }
 }
