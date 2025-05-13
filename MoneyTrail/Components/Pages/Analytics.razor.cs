@@ -3,6 +3,7 @@ using Blazorise.Charts;
 using MoneyTrail.Services;
 using Microsoft.AspNetCore.Components;
 using MoneyTrail.Models;
+using System.Linq;
 
 namespace MoneyTrail.Components.Pages
 {
@@ -12,7 +13,7 @@ namespace MoneyTrail.Components.Pages
         ExpenseService ExpenseService { get; set; }
 
         private Chart<double> doughnutChart;
-        private Chart<double> barChart;
+        private Chart<double> lineChart;
 
         private List<double> expenseData;
         private List<string> categories = new() { "Entertainment", "Food", "Travel", "Shopping", "Bills", "Education", "Groceries" };
@@ -28,36 +29,43 @@ namespace MoneyTrail.Components.Pages
             "rgba(116, 144, 191, 0.8)"
         };
 
-        private List<string> barChartColors = new()
-        {
-            "#B9B7DE",  // rgba(185, 183, 222, 1)
-            "#DCE7F8",  // rgba(220, 231, 248, 1)
-            "#F7DFDF",  // rgba(247, 223, 223, 1)
-            "#E4BEBD",  // rgba(228, 190, 189, 1)
-            "#BAC58D",  // rgba(186, 197, 141, 1)
-            "#F0EBC1",  // rgba(240, 235, 193, 1)
-            "#7490BF"   // rgba(116, 144, 191, 1)
-        };
-
-        private bool showMonthly = false; // toggle for daily/monthly
+        private bool showMonthly = false;
         private List<Expense> allExpenses;
+        private List<double> latestExpensesAmounts = new();
+        private List<string> latestExpensesLabels = new();
 
         protected override async Task OnInitializedAsync()
         {
             allExpenses = ExpenseService.ReadData();
-            expenseData = ExpenseService.GetExpenseCountsByCategory();
+            expenseData = ExpenseService.GetExpenseAmountsByCategory()
+                .Select(x => (double)x)
+                .ToList();
+
+            // Get latest 10 expenses
+            var latestExpenses = allExpenses
+                .OrderByDescending(e => e.Date)
+                .Take(10)
+                .OrderBy(e => e.Date)
+                .ToList();
+
+            latestExpensesAmounts = latestExpenses
+                .Select(e => (double)e.Amount)
+                .ToList();
+            latestExpensesLabels = latestExpenses
+                .Select(e => e.Date.ToString("MMM dd")) // Only show date now
+                .ToList();
         }
 
         protected override async Task OnAfterRenderAsync(bool firstRender)
         {
             if (firstRender)
             {
-                await RenderChart();
-                await RenderBarChart();
+                await RenderDoughnutChart();
+                await RenderLineChart();
             }
         }
 
-        private async Task RenderChart()
+        private async Task RenderDoughnutChart()
         {
             if (doughnutChart == null)
                 return;
@@ -74,59 +82,26 @@ namespace MoneyTrail.Components.Pages
             await doughnutChart.Clear();
             await doughnutChart.AddLabelsDatasetsAndUpdate(categories, dataset);
         }
-        private async Task SetTimeView(bool monthly)
-        {
-            if (showMonthly != monthly)
-            {
-                showMonthly = monthly;
-                await RenderBarChart();
-            }
-        }
 
-        private async Task RenderBarChart()
+        private async Task RenderLineChart()
         {
-            if (barChart == null)
+            if (lineChart == null)
                 return;
 
-            // Grouping logic
-            Dictionary<string, double> groupedData;
-
-            if (showMonthly)
+            var dataset = new LineChartDataset<double>
             {
-                groupedData = allExpenses
-                    .GroupBy(e => e.Date.ToString("yyyy-MM"))
-                    .OrderBy(g => g.Key)
-                    .ToDictionary(g => DateTime.ParseExact(g.Key, "yyyy-MM", CultureInfo.InvariantCulture).ToString("MMM yyyy"), g => g.Sum(e => (double)e.Amount));
-            }
-            else
-            {
-                groupedData = allExpenses
-                    .GroupBy(e => e.Date.ToString("yyyy-MM-dd"))
-                    .OrderBy(g => g.Key)
-                    .ToDictionary(g => DateTime.Parse(g.Key).ToString("dd MMM"), g => g.Sum(e => (double)e.Amount));
-            }
-
-            // Create a color list that cycles through the available colors
-            var backgroundColors = new List<string>();
-            var borderColors = new List<string>();
-
-            for (int i = 0; i < groupedData.Count; i++)
-            {
-                backgroundColors.Add(barChartColors[i % barChartColors.Count]);
-                borderColors.Add(barChartColors[i % barChartColors.Count]);
-            }
-
-            var dataset = new BarChartDataset<double>
-            {
-                Data = groupedData.Values.ToList(),
-                Label = showMonthly ? "Monthly Expense" : "Daily Expense",
-                BackgroundColor = backgroundColors,
-                BorderColor = borderColors,
-                BorderWidth = 1
+                Data = latestExpensesAmounts,
+                BorderColor = "rgba(128, 0, 128, 1)",
+                BackgroundColor = "rgba(128, 0, 128, 0.1)",
+                BorderWidth = 2,
+                PointBackgroundColor = "rgba(128, 0, 128, 1)",
+                PointRadius = 3,
+                Fill = true,
+                Tension = 0.4f
             };
 
-            await barChart.Clear();
-            await barChart.AddLabelsDatasetsAndUpdate(groupedData.Keys.ToList(), dataset);
+            await lineChart.Clear();
+            await lineChart.AddLabelsDatasetsAndUpdate(latestExpensesLabels, dataset);
         }
     }
 }

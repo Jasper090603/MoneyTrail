@@ -24,7 +24,7 @@ namespace MoneyTrail.Components.Pages
         [Parameter] public EventCallback OnClose { get; set; }
 
 
-        
+        private bool ShowEnlargedPreview { get; set; } = false;
 
         private bool IsPopupVisible { get; set; } = false;
 

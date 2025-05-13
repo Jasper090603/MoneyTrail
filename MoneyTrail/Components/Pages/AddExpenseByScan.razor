@@ -1,49 +1,51 @@
-﻿
-<div class="popup-overlay @(IsPopupVisible ? "show" : "hidden")">
+﻿<div class="popup-overlay @(IsPopupVisible ? "show" : "hidden")">
     <div class="popup-container">
         <div class="popup">
             <button class="close-btn" @onclick="ClosePopup">✖</button>
-
             <h3>Capture and Confirm Image</h3>
 
             @if (!string.IsNullOrEmpty(base64Image))
             {
-                <div>
-                    <img src="@base64Image" alt="Captured Image" style="max-width:50%; height:auto;" />
-                </div>
+                    <!-- Clickable image that triggers preview -->
+                    <div @onclick="() => ShowEnlargedPreview = true" style="cursor: zoom-in;">
+                        <img src="@base64Image" alt="Captured Image" style="max-width:50%; height:auto;" />
+                    </div>
 
-
-                <!-- Loading Spinner (Appears when processing the transcribed text) -->
+                    <!-- Loading Spinner -->
                 @if (IsLoading)
                 {
-                    <div class="loading-spinner"></div>
+                            <div class="loading-spinner"></div>
                 }
 
-
-
-                <div style="margin-top:1em;">
-                    <button @onclick="AcceptImage">Use Image</button>
-                    <button @onclick="RetakeImage">Retake</button>
-                    <button @onclick="DeleteImage">Delete</button>
-                </div>
+                    <div style="margin-top:1em;">
+                        <button @onclick="AcceptImage">Use Image</button>
+                        <button @onclick="RetakeImage">Retake</button>
+                        <button @onclick="DeleteImage">Delete</button>
+                    </div>
             }
             else
             {
-                <button @onclick="OpenCamera">Capture Image</button>
+                    <div style="display: flex; gap: 10px; margin-top: 1em;">
+                        <button @onclick="OpenCamera">Capture Image</button>
+                        <button @onclick="UploadFromGallery">Upload from Gallery</button>
+                    </div>
             }
-
-          @* <div>@ExtractedText</div> *@
-
         </div>
     </div>
 </div>
 
-@if (IsAddPopupVisible)
+<!-- Enlarged Preview Modal -->
+@if (ShowEnlargedPreview)
 {
-    <AddExpensePopupByScan ExpenseImagePath= "@base64Image"  ExpenseToAdd="ExtractedExpense" OnClose="CloseAddPopupByScan" />
+        <div class="enlarged-preview-overlay" @onclick="() => ShowEnlargedPreview = false">
+            <div class="enlarged-preview-content" @onclick:stopPropagation>
+                <button class="close-btn" @onclick="() => ShowEnlargedPreview = false">✖</button>
+                <img src="@base64Image" alt="Enlarged Preview" class="enlarged-image" />
+            </div>
+        </div>
 }
 
-
-
-
-
+@if (IsAddPopupVisible)
+{
+        <AddExpensePopupByScan ExpenseImagePath="@base64Image" ExpenseToAdd="ExtractedExpense" OnClose="CloseAddPopupByScan" />
+}

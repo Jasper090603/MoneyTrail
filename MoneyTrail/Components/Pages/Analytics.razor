@@ -11,19 +11,8 @@
 
     <div class="chart-section" style="max-width: 800px; margin: 0 auto;">
         <h3>Expense Over Time</h3>
-        <div class="btn-group" role="group" style="margin-bottom: 1rem;">
-            <button class="btn @(showMonthly ? "btn-outline-primary" : "btn-primary")"
-                    @onclick="() => SetTimeView(false)">
-                Daily
-            </button>
-            <button class="btn @(showMonthly ? "btn-primary" : "btn-outline-primary")"
-                    @onclick="() => SetTimeView(true)">
-                Monthly
-            </button>
-        </div>
-        <Chart TItem="double" @ref="barChart" Type="ChartType.Bar" OptionsObject="@barChartOptions" />
+        <Chart TItem="double" @ref="lineChart" Type="ChartType.Line" OptionsObject="@lineOptions" />
     </div>
-
 </div>
 
 @code {
@@ -41,6 +30,19 @@
                     pointStyle = "circle",
                     padding = 20
                 }
+            },
+            tooltip = new
+            {
+                callbacks = new
+                {
+                    label = "function(context) {" +
+                        "const label = context.label || '';" +
+                        "const value = context.raw;" +
+                        "const total = context.dataset.data.reduce((a, b) => a + b, 0);" +
+                        "const percentage = Math.round((value / total) * 100);" +
+                        "return `${label}: ${percentage}% (${value.toFixed(2)})`;" +
+                        "}"
+                }
             }
         },
         aspectRatio = 1,
@@ -48,34 +50,28 @@
         maintainAspectRatio = true
     };
 
-    private object barChartOptions = new
+    private object lineOptions = new
     {
         plugins = new
         {
             legend = new
             {
                 display = false
+            },
+            tooltip = new
+            {
+                callbacks = new
+                {
+                    label = "function(context) {" +
+                        "return `${context.parsed.y.toFixed(2)}`;" +
+                        "}"
+                }
             }
         },
         scales = new
         {
-            x = new
-            {
-                grid = new
-                {
-                    display = false
-                },
-                ticks = new
-                {
-                    autoSkip = false
-                }
-            },
             y = new
             {
-                grid = new
-                {
-                    display = true
-                },
                 beginAtZero = true
             }
         },

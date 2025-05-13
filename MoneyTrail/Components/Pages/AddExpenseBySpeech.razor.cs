@@ -168,9 +168,9 @@ namespace MoneyTrail.Components.Pages
         }
 
         [Parameter] public EventCallback OnClose { get; set; }
+        
         ///Ends Here
         ///
-
 
     }
 }

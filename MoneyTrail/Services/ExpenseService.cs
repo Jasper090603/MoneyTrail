@@ -223,11 +223,10 @@ namespace MoneyTrail.Services
         /// For Analytics Page
         /// </summary>
         /// <returns></returns>
-        public List<double> GetExpenseCountsByCategory()
+        public List<double> GetExpenseAmountsByCategory()
         {
-            // Initialize the counts for each category
-
-            List<double> categoryCounts = new List<double>(new double[7]);
+            // Initialize the amounts for each category with 0.0
+            List<double> categoryAmounts = new List<double>(new double[7]);
 
             List<Expense> expenses = ReadData();
 
@@ -236,30 +235,30 @@ namespace MoneyTrail.Services
                 switch (expense.Category.Name.ToLower())
                 {
                     case "entertainment":
-                        categoryCounts[0]++;
+                        categoryAmounts[0] += (double)expense.Amount;
                         break;
                     case "food":
-                        categoryCounts[1]++;
+                        categoryAmounts[1] += (double)expense.Amount;
                         break;
                     case "travel":
-                        categoryCounts[2]++;
+                        categoryAmounts[2] += (double)expense.Amount;
                         break;
                     case "shopping":
-                        categoryCounts[3]++;
+                        categoryAmounts[3] += (double)expense.Amount;
                         break;
                     case "bills":
-                        categoryCounts[4]++;
+                        categoryAmounts[4] += (double)expense.Amount;
                         break;
                     case "education":
-                        categoryCounts[5]++;
+                        categoryAmounts[5] += (double)expense.Amount;
                         break;
                     case "groceries":
-                        categoryCounts[6]++;
+                        categoryAmounts[6] += (double)expense.Amount;
                         break;
                 }
             }
 
-            return categoryCounts;
+            return categoryAmounts;
         }
 
     }

@@ -31,7 +31,7 @@ namespace MoneyTrail.Components.Pages
         /// <summary>
         /// Defining a list of Category and Assigning id and name to Category for the selected input from the DropDown menu
         /// </summary>
-        /// <param name="categoryId"></param>
+        
         private List<Category> categories = new()
         {
             new()

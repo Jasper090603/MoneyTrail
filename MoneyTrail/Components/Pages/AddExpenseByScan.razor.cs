@@ -17,11 +17,12 @@ namespace MoneyTrail.Components.Pages
         
         private string imagePath;      // Actual file path on the device
         private string base64Image;    // For displaying the image in the Blazor WebView
-        private string ExtractedText;
+
         private Expense ExtractedExpense;
 
         private bool IsLoading = false;
 
+        private bool ShowEnlargedPreview { get; set; } = false;
 
 
         [Inject]
@@ -77,8 +78,62 @@ namespace MoneyTrail.Components.Pages
             }
         }
 
-        
-       
+
+
+        private async Task UploadFromGallery()
+        {
+            try
+            {
+                // Check if MediaPicker is available (no separate IsPickSupported in MAUI)
+                if (MediaPicker.Default != null)
+                {
+                    var photo = await MediaPicker.Default.PickPhotoAsync();
+
+                    if (photo != null)
+                    {
+                        // Save to cache directory
+                        var localFilePath = Path.Combine(FileSystem.CacheDirectory, photo.FileName);
+                        using (var sourceStream = await photo.OpenReadAsync())
+                        using (var destinationStream = File.OpenWrite(localFilePath))
+                        {
+                            await sourceStream.CopyToAsync(destinationStream);
+                        }
+
+                        imagePath = localFilePath;
+
+                        // Convert to base64 for display
+                        using var fileStream = File.OpenRead(localFilePath);
+                        using var ms = new MemoryStream();
+                        await fileStream.CopyToAsync(ms);
+                        var bytes = ms.ToArray();
+                        var base64 = Convert.ToBase64String(bytes);
+                        base64Image = $"data:image/{GetImageFormat(photo.FileName)};base64,{base64}";
+                    }
+                }
+                else
+                {
+                    await ShowAlert("Gallery access not available on this device.");
+                }
+            }
+            catch (Exception ex)
+            {
+                await ShowAlert($"Error selecting image: {ex.Message}");
+            }
+        }
+
+        // Helper method to get correct image format for data URL
+        private string GetImageFormat(string fileName)
+        {
+            return Path.GetExtension(fileName).ToLowerInvariant() switch
+            {
+                ".jpg" or ".jpeg" => "jpeg",
+                ".png" => "png",
+                ".gif" => "gif",
+                _ => "png" // default
+            };
+        }
+
+
 
         private async Task AcceptImage()
         {

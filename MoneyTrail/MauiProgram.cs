@@ -41,6 +41,7 @@ namespace MoneyTrail
             builder.Services.AddSingleton(AudioManager.Current);
             builder.Services.AddSingleton<IAudioService, AudioService>();
 
+            builder.Services.AddScoped<IdatabaseService, SqlServerService>();
 
 #if DEBUG
             builder.Services.AddBlazorWebViewDeveloperTools();

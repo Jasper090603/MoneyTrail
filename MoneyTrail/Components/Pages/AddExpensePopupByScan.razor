@@ -51,10 +51,22 @@
             </div>
             @if (!string.IsNullOrEmpty(ExpenseImagePath))
             {
-                <div>
+                <!-- Clickable image that triggers preview -->
+                <div @onclick="() => ShowEnlargedPreview = true" style="cursor: zoom-in;">
                     <img src="@ExpenseImagePath" alt="Captured Image" style="max-width:30%; height:auto;" />
                 </div>
             }
         </div>
     </div>
 </div>
+
+<!-- Enlarged Preview Modal -->
+@if (ShowEnlargedPreview)
+{
+    <div class="enlarged-preview-overlay" @onclick="() => ShowEnlargedPreview = false">
+        <div class="enlarged-preview-content" @onclick:stopPropagation>
+            <button class="close-btn" @onclick="() => ShowEnlargedPreview = false">✖</button>
+            <img src="@ExpenseImagePath" alt="Enlarged Preview" class="enlarged-image" />
+        </div>
+    </div>
+}
