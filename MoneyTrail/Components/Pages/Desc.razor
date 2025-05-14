@@ -33,14 +33,15 @@
         }
 
         <p class="desc-date">@expense.Date.ToString("d MMM yyyy, h:mm tt")</p>
+
+        <div class="desc-img">
+            <img src="@expense.imagePath" style="width:20%; border-radius:6px; border: 1px solid black;"/>
+        </div>
         
         <div class="desc-box">
             <p>@expense.Description</p>
         </div>
 
-        <div>
-            <img src="@expense.imagePath" style="max-width:30%; height:auto;" />
-        </div>
     </div>
     <div class="desc-footer">
         <button @onclick="OpenEditPopup">Edit <i class="bi bi-pen" style="margin-left:8px;"></i></button>

@@ -68,16 +68,12 @@
     text-align: center;
     font-size: 32px;
     font-weight: bold;
-    margin-top: 10px;
 }
 
 /* Comment Input */
 .comment-input {
-    display: block;
-    width: 90%;
-    margin: 10px auto;
+    margin: 5px auto;
     border: none;
-    border-bottom: 2px solid #ccc;
     font-size: 14px;
     text-align: center;
     padding: 5px;
@@ -202,4 +198,33 @@
 /* Ensure the enlarged preview appears above other content */
 .enlarged-preview-overlay {
     z-index: 2000;
+}
+
+.details {
+    display: flex;
+    flex-direction: row; /* Changed from column to row */
+    width: 100%; /* Ensure it takes full width */
+}
+
+.details-left {
+    flex: 1;
+    display: flex;
+    justify-content: center; /* Center horizontally */
+    align-items: center; /* Center vertically */
+}
+
+.details-right {
+    flex: 2;
+    display: flex;
+    flex-direction: column; /* Stack children vertically */
+    justify-content: center; /* Center vertically */
+    align-items: center; /* Center horizontally */
+}
+
+/* Optional: Adjust the image styling */
+.details-left img {
+    max-width: 80%; /* Ensure image doesn't overflow */
+    max-height: 80%;
+    border-radius:6px;
+    border:2px solid black;
 }

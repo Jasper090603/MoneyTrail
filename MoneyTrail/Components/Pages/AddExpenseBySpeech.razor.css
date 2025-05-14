@@ -89,9 +89,9 @@
     cursor: pointer;
     transition: background 0.2s ease-in-out;
     margin-top: 2rem;
-    width: 100%; /* Make it take full width */
-    max-width: 250px; /* Prevent it from stretching too much */
-    text-align: center; /* Ensure text is centered */
+    width: 100%; 
+    max-width: 250px; 
+    text-align: center; 
     display: flex;
     justify-content: center;
     align-items: center;

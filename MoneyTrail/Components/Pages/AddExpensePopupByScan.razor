@@ -25,8 +25,21 @@
                 </select>
             </div>
 
-            <h1 class="amount">₹ @ExpenseToAdd.Amount</h1>
-            <input type="text" class="comment-input" placeholder="Add comment..." @bind="ExpenseToAdd.Description" />
+            <div class="details">
+                <div class="details-left">
+                    @if (!string.IsNullOrEmpty(ExpenseImagePath))
+                    {
+                        <!-- Clickable image that triggers preview -->
+                        <div @onclick="() => ShowEnlargedPreview = true" style="cursor: zoom-in;">
+                            <img src="@ExpenseImagePath" alt="Captured Image" />
+                        </div>
+                    }
+                </div>
+                <div class="details-right">
+                    <h1 class="amount">₹ @ExpenseToAdd.Amount</h1>
+                    <input type="text" class="comment-input" placeholder="Add comment..." @bind="ExpenseToAdd.Description" />
+                </div>
+            </div>
 
             <div class="keypad">
                 <button @onclick="() => AppendValue('1')">1</button>
@@ -49,13 +62,6 @@
                 <input class="calendar" type="date" @bind="ExpenseToAdd.Date" />
                 <button class="submit" style="background-color:#1E1E1E; color: white; font-weight: bold; font-size: 24px;" @onclick="Create">✔</button>
             </div>
-            @if (!string.IsNullOrEmpty(ExpenseImagePath))
-            {
-                <!-- Clickable image that triggers preview -->
-                <div @onclick="() => ShowEnlargedPreview = true" style="cursor: zoom-in;">
-                    <img src="@ExpenseImagePath" alt="Captured Image" style="max-width:30%; height:auto;" />
-                </div>
-            }
         </div>
     </div>
 </div>

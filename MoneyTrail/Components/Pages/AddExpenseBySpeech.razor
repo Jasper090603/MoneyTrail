@@ -23,7 +23,7 @@
                 <div class="loading-spinner"></div>
             }
 
-            <button @onclick="ProcessExpense"> Process</button>
+            <button class="process-button" @onclick="ProcessExpense"> Process</button>
             <!-- Display Transcribed Text -->
             @if (!string.IsNullOrEmpty(transcribedText))
             {   <div class="txt">

@@ -107,4 +107,10 @@
     height: 120px;
     overflow-y: auto;
 }
+.desc-img{
+    display:flex;
+    align-items:center;
+    width:100%;
+    justify-content:space-around;
+}
 

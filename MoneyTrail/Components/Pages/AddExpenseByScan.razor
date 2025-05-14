@@ -2,13 +2,13 @@
     <div class="popup-container">
         <div class="popup">
             <button class="close-btn" @onclick="ClosePopup">✖</button>
-            <h3>Capture and Confirm Image</h3>
+            <h3 style="padding-bottom:24px;" >Capture and Confirm Image</h3>
 
             @if (!string.IsNullOrEmpty(base64Image))
             {
                     <!-- Clickable image that triggers preview -->
                     <div @onclick="() => ShowEnlargedPreview = true" style="cursor: zoom-in;">
-                        <img src="@base64Image" alt="Captured Image" style="max-width:50%; height:auto;" />
+                        <img src="@base64Image" alt="Captured Image" style="width:20%; height:30%;" />
                     </div>
 
                     <!-- Loading Spinner -->
@@ -18,16 +18,22 @@
                 }
 
                     <div style="margin-top:1em;">
-                        <button @onclick="AcceptImage">Use Image</button>
-                        <button @onclick="RetakeImage">Retake</button>
-                        <button @onclick="DeleteImage">Delete</button>
+                        <button class="use-image" @onclick="AcceptImage">Use Image</button>
+                    <button class="retake-image" @onclick="RetakeImage"><i class="bi bi-arrow-counterclockwise" style="margin-right:4px"></i>Retake</button>
+                    <button class="delete-image" @onclick="DeleteImage"><i class="bi bi-trash" style="margin-right:4px"></i>Delete</button>
                     </div>
             }
             else
             {
-                    <div style="display: flex; gap: 10px; margin-top: 1em;">
-                        <button @onclick="OpenCamera">Capture Image</button>
-                        <button @onclick="UploadFromGallery">Upload from Gallery</button>
+                    <div style="display: flex; margin-top: 4em;">
+                        <div class="cap-image">
+                            <button @onclick="OpenCamera"><i class="bi bi-camera"></i></button>
+                            <span>Capture Image</span>
+                        </div>
+                        <div class="cap-image">
+                            <button @onclick="UploadFromGallery"><i class="bi bi-images"></i></button>
+                            <span>Upload from Gallery</span>
+                        </div>
                     </div>
             }
         </div>
